@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 
 const BASE_FLIGHT_SPEED = 32;
 const FRAME_INTERVAL_MS = 1000 / 24;
@@ -223,9 +224,23 @@ function drawCumulusCluster(ctx, baseX, cluster, isDistant, offsetY = 0) {
   drawPass(0, 0, "#FFFFFF", true);  // Pass 3: Bright white top highlight
 }
 
+function isPointInBox(pt, box) {
+  return Boolean(
+    pt &&
+      box &&
+      pt.x >= box.x &&
+      pt.x <= box.x + box.width &&
+      pt.y >= box.y &&
+      pt.y <= box.y + box.height
+  );
+}
+
 export default function SpecimenBanner() {
+  const router = useRouter();
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
+  const planeHitboxRef = useRef({ x: -100, y: -100, width: 0, height: 0 });
+  const pointerRef = useRef(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -517,6 +532,22 @@ export default function SpecimenBanner() {
 
       // 5. 28x13 side-view red biplane + spinning prop
       drawBiplane(px, py, tCount);
+
+      // Update live CSS-pixel hitbox around biplane sprite (with 10px padding)
+      const scaleX = (canvas.clientWidth || logicalW * 2) / logicalW;
+      const scaleY = (canvas.clientHeight || logicalH * 2) / logicalH;
+      const pad = 10;
+      planeHitboxRef.current = {
+        x: px * scaleX - pad,
+        y: py * scaleY - pad,
+        width: BIPLANE_MATRIX[0].length * scaleX + pad * 2,
+        height: BIPLANE_MATRIX.length * scaleY + pad * 2,
+      };
+      if (pointerRef.current) {
+        canvas.style.cursor = isPointInBox(pointerRef.current, planeHitboxRef.current)
+          ? "pointer"
+          : "default";
+      }
     };
 
     const tick = (now) => {
@@ -608,16 +639,52 @@ export default function SpecimenBanner() {
     };
   }, []);
 
+  const getCanvasPoint = (e) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    };
+  };
+
+  const handleCanvasMouseMove = (e) => {
+    const canvas = canvasRef.current;
+    const pt = getCanvasPoint(e);
+    pointerRef.current = pt;
+    if (canvas) {
+      canvas.style.cursor = isPointInBox(pt, planeHitboxRef.current) ? "pointer" : "default";
+    }
+  };
+
+  const handleCanvasMouseLeave = () => {
+    pointerRef.current = null;
+    if (canvasRef.current) {
+      canvasRef.current.style.cursor = "default";
+    }
+  };
+
+  const handleCanvasClick = (e) => {
+    const pt = getCanvasPoint(e);
+    if (isPointInBox(pt, planeHitboxRef.current)) {
+      router.push("/404");
+    }
+  };
+
   return (
     <div
       ref={containerRef}
       role="img"
       aria-label="Pixel-art red biplane towing alternating Hi I am Bineet and Available for work banners across a cumulus cloud sky"
-      className="w-full h-[92px] sm:h-[114px] rounded-xl sm:rounded-2xl border border-zinc-200/80 bg-[#6796E8] overflow-hidden relative select-none"
+      className="w-full h-[92px] sm:h-[114px] rounded-none border border-zinc-200/80 bg-[#6796E8] overflow-hidden relative select-none"
     >
       <canvas
         ref={canvasRef}
-        className="w-full h-full block"
+        onMouseMove={handleCanvasMouseMove}
+        onMouseLeave={handleCanvasMouseLeave}
+        onClick={handleCanvasClick}
+        className="w-full h-full block rounded-none"
         style={{ imageRendering: "pixelated" }}
       />
     </div>

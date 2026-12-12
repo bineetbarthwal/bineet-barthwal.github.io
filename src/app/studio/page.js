@@ -864,7 +864,7 @@ function ShowcaseModal({ item, allItems, onClose, onNavigate }) {
           <button
             type="button"
             onClick={handleCloseWithReset}
-            className="btn-secondary-pill !bg-white !text-[#141417] !px-6 !py-2 !text-[13px] font-medium"
+            className="btn-secondary-pill !bg-white !text-[#141417] !px-6 !py-2 !min-h-0 !text-[13px] font-medium hover:!border-[#2B4EFF] hover:!text-[#2B4EFF]"
           >
             Close Showcase &#x2715;
           </button>
@@ -964,8 +964,8 @@ export default function BrandBentoPage() {
                 onClick={() => setActiveFilter(tab)}
                 className={
                   active
-                    ? "btn-dark-pill !py-1.5 !px-3.5 !text-[12.5px]"
-                    : "btn-secondary-pill !py-1.5 !px-3.5 !text-[12.5px]"
+                    ? "btn-dark-pill !py-1.5 !px-3.5 !min-h-0 !text-[12.5px]"
+                    : "btn-secondary-pill !py-1.5 !px-3.5 !min-h-0 !text-[12.5px]"
                 }
               >
                 {tab}
@@ -1077,12 +1077,12 @@ export default function BrandBentoPage() {
           </h2>
 
           <div className="flex flex-wrap items-center gap-6 mt-7 text-[15px] font-medium text-[#3F3F46]">
-            <EmailLink className="hover:text-[#111113] transition-colors" />
+            <EmailLink className="hover:text-[#2B4EFF] hover:underline decoration-[#2B4EFF] underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40" />
             <a
               href="https://www.linkedin.com/in/bineet-barthwal/"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#111113] transition-colors"
+              className="hover:text-[#2B4EFF] hover:underline decoration-[#2B4EFF] underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40"
             >
               LinkedIn
             </a>
@@ -1090,11 +1090,11 @@ export default function BrandBentoPage() {
               href="/resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#111113] transition-colors"
+              className="hover:text-[#2B4EFF] hover:underline decoration-[#2B4EFF] underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40"
             >
               Resume
             </a>
-            <Link className="text-[#71717A] hover:text-[#111113] transition-colors" href="/privacy">
+            <Link className="text-[#71717A] hover:text-[#2B4EFF] transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40" href="/privacy">
               Privacy Policy
             </Link>
           </div>

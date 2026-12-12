@@ -124,7 +124,7 @@ export default function MIHCaseStudy() {
               href="https://www.mihinteriors.in/"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-[#2B4EFF] hover:underline mt-0.5 block truncate"
+              className="font-medium text-[#2B4EFF] hover:underline decoration-[#2B4EFF] underline-offset-4 mt-0.5 block truncate rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40"
             >
               mihinteriors.in ↗
             </a>

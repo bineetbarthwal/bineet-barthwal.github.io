@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import GlassFolder from "@/components/GlassFolder";
+import WorkFolders from "@/components/WorkFolders";
 import SpecimenBanner from "@/components/SpecimenBanner";
 
 /* ─── Main Homepage ─── */
@@ -29,18 +29,6 @@ export default function Home() {
       toastTimerRef.current = setTimeout(() => setShowToast(false), 2500);
     });
   };
-
-  /* Thumbnail images for folder cards */
-  const productCards = [
-    "/images/will-thumbnail-1.jpg",
-    "/images/fundbridge-thumbnail-1.png",
-    "/images/mih-interiors.png",
-  ];
-  const brandCards = [
-    "/images/logodesigns.png",
-    "/images/visualcraft.png",
-    "/designs/sandbox.png",
-  ];
 
   return (
     <main className="relative flex flex-col bg-white overflow-x-clip w-full max-w-[100vw]" style={{ scrollBehavior: "smooth" }}>
@@ -77,14 +65,14 @@ export default function Home() {
             <button
               type="button"
               onClick={() => handleCopyEmail("hero")}
-              className="btn-primary-pill cursor-pointer min-h-[44px] sm:min-h-0 active:scale-[0.98] transition-transform"
+              className="group btn-primary-pill"
             >
               {copiedSource === "hero" ? (
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" className="text-[#22C55E]">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
               ) : (
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                   <rect width="20" height="16" x="2" y="4" rx="2" />
                   <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                 </svg>
@@ -96,7 +84,7 @@ export default function Home() {
               href="/resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-secondary-pill min-h-[44px] sm:min-h-0 active:scale-[0.98] transition-transform"
+              className="btn-secondary-pill"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -124,7 +112,7 @@ export default function Home() {
             {/* Left Column */}
             <div className="contents sm:flex sm:flex-col sm:gap-10">
               {/* Card 1: Will (4:3 Full-Bleed Frame) */}
-              <Link href="/will" className="group block order-1 sm:order-none">
+              <Link href="/will" className="group block order-1 sm:order-none rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40">
                 <div className="aspect-[4/3] w-full rounded-2xl overflow-hidden bg-zinc-100 ring-1 ring-black/[0.06]">
                   <img
                     src="/images/will-thumbnail-1.jpg"
@@ -135,7 +123,7 @@ export default function Home() {
                   />
                 </div>
                 <h3 className="mt-3.5 text-[15px] leading-[1.4] text-[#111111]">
-                  <span className="font-semibold text-[#111111]">Will</span>
+                  <span className="font-semibold text-[#111111] group-hover:text-[#2B4EFF] transition-colors">Will</span>
                   <span className="font-normal text-[#27272A]">
                     {" "}
                     – Service booking app bridging urban homes and skilled workers
@@ -154,7 +142,7 @@ export default function Home() {
               </Link>
 
               {/* Card 3: ISBACON 2026 (1:1 Full-Bleed Frame) */}
-              <Link href="/studio" className="group block order-3 sm:order-none">
+              <Link href="/studio" className="group block order-3 sm:order-none rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40">
                 <div className="aspect-[4/3] sm:aspect-square w-full rounded-2xl overflow-hidden bg-zinc-100 ring-1 ring-black/[0.06]">
                   <img
                     src="/studio/isbacon2026/1x/Slide 1.webp"
@@ -165,7 +153,7 @@ export default function Home() {
                   />
                 </div>
                 <h3 className="mt-3.5 text-[15px] leading-[1.4] text-[#111111]">
-                  <span className="font-semibold text-[#111111]">ISBACON 2026</span>
+                  <span className="font-semibold text-[#111111] group-hover:text-[#2B4EFF] transition-colors">ISBACON 2026</span>
                   <span className="font-normal text-[#27272A]">
                     {" "}
                     – National summit identity and 40+ asset visual system
@@ -187,7 +175,7 @@ export default function Home() {
             {/* Right Column */}
             <div className="contents sm:flex sm:flex-col sm:gap-10">
               {/* Card 2: MiH Interiors (1:1 Full-Bleed Frame) */}
-              <Link href="/mih" className="group block order-2 sm:order-none">
+              <Link href="/mih" className="group block order-2 sm:order-none rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40">
                 <div className="aspect-[4/3] sm:aspect-square w-full rounded-2xl overflow-hidden bg-zinc-100 ring-1 ring-black/[0.06]">
                   <img
                     src="/images/mih-interiors.png"
@@ -198,7 +186,7 @@ export default function Home() {
                   />
                 </div>
                 <h3 className="mt-3.5 text-[15px] leading-[1.4] text-[#111111]">
-                  <span className="font-semibold text-[#111111]">MiH Interiors</span>
+                  <span className="font-semibold text-[#111111] group-hover:text-[#2B4EFF] transition-colors">MiH Interiors</span>
                   <span className="font-normal text-[#27272A]">
                     {" "}
                     – Guided quote-estimation flow for an interior studio
@@ -220,52 +208,35 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => handleCopyEmail("card")}
-                className="group block w-full text-left cursor-pointer rounded-2xl order-4 sm:order-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40"
+                className="group block w-full text-left cursor-pointer order-4 sm:order-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF] focus-visible:ring-offset-4 rounded-2xl"
               >
                 <div
-                  className="aspect-[4/3] w-full rounded-2xl border border-dashed border-zinc-300 bg-[#FAFAFA] relative overflow-hidden flex flex-col items-center justify-center transition-colors duration-200 group-hover:border-[#2B4EFF]/50"
+                  className="aspect-[4/3] w-full rounded-2xl border border-dashed border-zinc-200 bg-[#FAFAFA] hover:border-[#2B4EFF]/60 group-hover:border-[#2B4EFF]/60 relative overflow-hidden flex flex-col items-center justify-center transition-colors duration-200 px-6"
                   style={{
                     backgroundImage: "radial-gradient(#D4D4D8 1px, transparent 1px)",
                     backgroundSize: "14px 14px",
                   }}
                 >
-                  <div className="bg-white border border-zinc-200/90 rounded-xl px-4 py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex items-center gap-2 text-xs font-medium text-[#111111] transition-transform duration-200 group-hover:-translate-y-0.5">
-                    {copiedSource === "card" ? (
-                      <>
-                        <svg
-                          width="14"
-                          height="14"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="#16A34A"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                        <span className="text-[#16A34A]">Copied hello@bineet.in ✓</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="text-zinc-400 font-normal">+</span>
-                        <span>hello@bineet.in</span>
-                      </>
-                    )}
-                  </div>
+                  <p className="text-[26px] sm:text-[30px] font-semibold tracking-[-0.03em] leading-[1.1] text-[#111111] text-center">
+                    Your project,
+                    <br />
+                    next<span className="text-[#2B4EFF]">.</span>
+                  </p>
+                  <span
+                    className={`mt-3 font-mono text-[11px] transition-colors ${
+                      copiedSource === "card"
+                        ? "text-[#16A34A]"
+                        : "text-zinc-400 group-hover:text-[#2B4EFF]"
+                    }`}
+                  >
+                    {copiedSource === "card" ? "copied to clipboard ✓" : "hello@bineet.in"}
+                  </span>
                 </div>
                 <span className="mt-3.5 inline-flex items-center gap-1.5 text-[15px] font-medium text-[#111111] group-hover:text-[#2B4EFF] transition-colors">
-                  {copiedSource === "card" ? (
-                    <span className="text-[#16A34A]">Copied hello@bineet.in ✓</span>
-                  ) : (
-                    <>
-                      <span>Let&apos;s work together</span>
-                      <span className="inline-block transition-transform duration-200 group-hover:translate-x-0.5">
-                        →
-                      </span>
-                    </>
-                  )}
+                  <span>Let&apos;s work together</span>
+                  <span className="inline-block transition-transform duration-200 group-hover:translate-x-0.5">
+                    →
+                  </span>
                 </span>
               </button>
             </div>
@@ -282,23 +253,8 @@ export default function Home() {
             All work
           </h2>
 
-          {/* Bento Folders Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-9 items-start">
-            <GlassFolder
-              variant="product"
-              title="Product Design"
-              description="B2B SaaS workflows, mobile apps, and conversion web interfaces."
-              href="/work"
-              cards={productCards}
-            />
-            <GlassFolder
-              variant="brand"
-              title="Brand & Visuals"
-              description="Visual identities, national summit branding, and campaign systems."
-              href="/studio"
-              cards={brandCards}
-            />
-          </div>
+          {/* Frosted Glass Work Folders */}
+          <WorkFolders />
         </div>
       </section>
 
@@ -326,7 +282,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="pt-4">
+            <div className="py-4">
               <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
                 <h3 className="text-sm font-semibold text-[#111111]">
                   Graphics &amp; UI/UX Designer · Tree Multisoft Services
@@ -337,6 +293,20 @@ export default function Home() {
               </div>
               <p className="text-sm text-zinc-500 mt-1">
                 Designed B2B web dashboards, conversion landing pages, and brand collateral from wireframe to handoff.
+              </p>
+            </div>
+
+            <div className="pt-4">
+              <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                <h3 className="text-sm font-semibold text-[#111111]">
+                  Graphic Designer · Kanishk Hospital
+                </h3>
+                <span className="text-xs text-zinc-400 tabular-nums shrink-0">
+                  2023 – 2024
+                </span>
+              </div>
+              <p className="text-sm text-zinc-500 mt-1">
+                Designed print and digital brand collateral, patient-facing communications, ad creatives, and institutional event media.
               </p>
             </div>
           </div>
@@ -360,7 +330,9 @@ export default function Home() {
               type="button"
               onClick={() => handleCopyEmail("footer")}
               className={`inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 transition-colors cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40 ${
-                copiedSource === "footer" ? "text-[#16A34A]" : "hover:text-[#2B4EFF] hover:underline underline-offset-4"
+                copiedSource === "footer"
+                  ? "text-[#16A34A]"
+                  : "hover:text-[#2B4EFF] hover:underline decoration-[#2B4EFF] underline-offset-4"
               }`}
             >
               {copiedSource === "footer" ? (
@@ -391,7 +363,7 @@ export default function Home() {
               href="https://www.linkedin.com/in/bineet-barthwal/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#2B4EFF] hover:underline underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40"
+              className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#2B4EFF] hover:underline decoration-[#2B4EFF] underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40"
             >
               LinkedIn
             </a>
@@ -400,7 +372,7 @@ export default function Home() {
               href="/resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#2B4EFF] hover:underline underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40"
+              className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#2B4EFF] hover:underline decoration-[#2B4EFF] underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40"
             >
               Resume
             </a>
@@ -408,7 +380,7 @@ export default function Home() {
 
           <div className="mt-12 pt-5 border-t border-zinc-200/70 flex flex-col-reverse items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3 text-xs text-zinc-400">
             <div className="flex items-center gap-4">
-              <span>&copy; 2026 Bineet Barthwal</span>
+              <span>&copy; 2027 Bineet Barthwal</span>
               <Link className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#2B4EFF] transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40" href="/privacy">
                 Privacy Policy
               </Link>
@@ -417,7 +389,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="group inline-flex items-center gap-2.5 min-h-[40px] sm:min-h-0 text-xs text-zinc-400 hover:text-[#111111] transition-colors cursor-pointer py-1 px-0 sm:px-1.5 sm:-mr-1.5 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40"
+              className="group inline-flex items-center gap-2.5 min-h-[40px] sm:min-h-0 text-xs text-zinc-400 hover:text-[#2B4EFF] transition-colors cursor-pointer py-1 px-0 sm:px-1.5 sm:-mr-1.5 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40"
             >
               <svg
                 shapeRendering="crispEdges"

@@ -137,7 +137,7 @@ export default function WillCaseStudy() {
               href="https://www.figma.com/proto/lfwa1QNC1O9rpavVkhf7vk/Will----Define?node-id=188-1005&p=f&viewport=-24%2C-434%2C0.1&t=nomB2KN7WcgZfLoY-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=216%3A669&page-id=134%3A1295"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-secondary-pill !py-1 !px-3 !text-[12px]"
+              className="btn-secondary-pill !py-1.5 !px-3 !min-h-0 !text-[12px]"
             >
               <span>Figma Prototype ↗</span>
             </a>

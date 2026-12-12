@@ -153,8 +153,8 @@ export default function WorkPage() {
                 onClick={() => setActiveFilter(tab)}
                 className={
                   active
-                    ? "btn-dark-pill !py-1.5 !px-3.5 !text-[12.5px]"
-                    : "btn-secondary-pill !py-1.5 !px-3.5 !text-[12.5px]"
+                    ? "btn-dark-pill !py-1.5 !px-3.5 !min-h-0 !text-[12.5px]"
+                    : "btn-secondary-pill !py-1.5 !px-3.5 !min-h-0 !text-[12.5px]"
                 }
               >
                 {tab}
@@ -221,13 +221,13 @@ export default function WorkPage() {
                   className="w-full"
                 >
                   {project.href ? (
-                    <Link href={project.href} className="block group">
+                    <Link href={project.href} className="block group rounded-[4px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40">
                       {cardContent}
                     </Link>
                   ) : (
                     <div
                       onClick={() => setModalItem(project)}
-                      className="block group cursor-pointer"
+                      className="block group cursor-pointer rounded-[4px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40"
                     >
                       {cardContent}
                     </div>
@@ -275,7 +275,7 @@ export default function WorkPage() {
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center text-sm font-semibold transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 hover:text-[#2B4EFF] flex items-center justify-center text-sm font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40"
                   aria-label="Close"
                 >
                   ✕
@@ -342,12 +342,12 @@ export default function WorkPage() {
           </h2>
 
           <div className="flex flex-wrap items-center gap-6 mt-7 text-[15px] font-medium text-[#3F3F46]">
-            <EmailLink className="hover:text-[#111113] transition-colors" />
+            <EmailLink className="hover:text-[#2B4EFF] hover:underline decoration-[#2B4EFF] underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40" />
             <a
               href="https://www.linkedin.com/in/bineet-barthwal/"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#111113] transition-colors"
+              className="hover:text-[#2B4EFF] hover:underline decoration-[#2B4EFF] underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40"
             >
               LinkedIn
             </a>
@@ -355,11 +355,11 @@ export default function WorkPage() {
               href="/resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#111113] transition-colors"
+              className="hover:text-[#2B4EFF] hover:underline decoration-[#2B4EFF] underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40"
             >
               Resume
             </a>
-            <Link className="text-[#71717A] hover:text-[#111113] transition-colors" href="/privacy">
+            <Link className="text-[#71717A] hover:text-[#2B4EFF] transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40" href="/privacy">
               Privacy Policy
             </Link>
           </div>
