@@ -50,7 +50,7 @@ export default function RootLayout({ children }) {
     <html lang="en" className={`${bricolage.variable} ${hanken.variable}`}>
       <body
         style={{ fontFamily: "var(--font-hanken), sans-serif" }}
-        className="antialiased bg-white text-[#141417] selection:bg-[#3b5bff]/15 selection:text-[#3b5bff]"
+        className="antialiased bg-white text-[#141417] selection:bg-[#2B4EFF]/14 selection:text-[#111111]"
       >
         <SmoothScroll/>
         {children}

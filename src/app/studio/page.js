@@ -341,7 +341,7 @@ function ShowcaseModal({ item, allItems, onClose, onNavigate }) {
       {/* Top Header Bar */}
       <div className="fixed top-0 inset-x-0 z-30 h-14 px-4 sm:px-6 bg-[#0e0e11]/90 backdrop-blur-md border-b border-white/[0.07] flex items-center justify-between">
         <div className="flex items-center gap-2.5 min-w-0 pr-2">
-          <div className="w-7 h-7 rounded-full bg-[#3B5BFF] text-white text-[11px] font-bold flex items-center justify-center shrink-0 select-none">
+          <div className="w-7 h-7 rounded-full bg-[#2B4EFF] text-white text-[11px] font-bold flex items-center justify-center shrink-0 select-none">
             BB
           </div>
           <div className="min-w-0 flex items-baseline gap-2">
@@ -379,7 +379,7 @@ function ShowcaseModal({ item, allItems, onClose, onNavigate }) {
             aria-label="Toggle project info"
             className={`w-[52px] h-[52px] rounded-full shadow-[0_6px_20px_rgba(0,0,0,0.35)] flex items-center justify-center transition-all duration-200 cursor-pointer ${
               activePopover === "info"
-                ? "bg-[#3B5BFF] text-white scale-105"
+                ? "bg-[#2B4EFF] text-white scale-105"
                 : "bg-white text-[#141417] group-hover/info:scale-105"
             }`}
           >
@@ -409,7 +409,7 @@ function ShowcaseModal({ item, allItems, onClose, onNavigate }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-2 mb-1">
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-[#3B5BFF] block">
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-[#2B4EFF] block">
                 {item.category}
               </span>
               <button
@@ -443,7 +443,7 @@ function ShowcaseModal({ item, allItems, onClose, onNavigate }) {
                   href={item.pdf}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#3B5BFF] hover:text-[#657eff] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#2B4EFF] hover:text-[#5571FF] transition-colors"
                 >
                   <span>Open PDF in full view ↗</span>
                 </a>
@@ -463,7 +463,7 @@ function ShowcaseModal({ item, allItems, onClose, onNavigate }) {
             aria-label="Toggle software and tools"
             className={`w-[52px] h-[52px] rounded-full shadow-[0_6px_20px_rgba(0,0,0,0.35)] flex items-center justify-center transition-all duration-200 cursor-pointer ${
               activePopover === "tools"
-                ? "bg-[#3B5BFF] text-white scale-105"
+                ? "bg-[#2B4EFF] text-white scale-105"
                 : "bg-white group-hover/tools:scale-105"
             }`}
           >
@@ -627,7 +627,7 @@ function ShowcaseModal({ item, allItems, onClose, onNavigate }) {
           }}
           aria-label="Project info"
           className={`px-3 py-1.5 rounded-full text-[12px] font-medium transition-all active:scale-95 flex items-center gap-1 shrink-0 ${
-            activePopover === "info" ? "bg-[#3B5BFF] text-white" : "bg-white/10 text-zinc-200"
+            activePopover === "info" ? "bg-[#2B4EFF] text-white" : "bg-white/10 text-zinc-200"
           }`}
         >
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -646,7 +646,7 @@ function ShowcaseModal({ item, allItems, onClose, onNavigate }) {
           }}
           aria-label="Software and tools"
           className={`px-3 py-1.5 rounded-full text-[12px] font-medium transition-all active:scale-95 flex items-center gap-1 shrink-0 ${
-            activePopover === "tools" ? "bg-[#3B5BFF] text-white" : "bg-white/10 text-zinc-200"
+            activePopover === "tools" ? "bg-[#2B4EFF] text-white" : "bg-white/10 text-zinc-200"
           }`}
         >
           <span className="w-3.5 h-3.5 rounded-[3px] bg-[#330000] text-[#FF9A00] font-bold text-[9px] flex items-center justify-center">Ai</span>
@@ -707,7 +707,7 @@ function ShowcaseModal({ item, allItems, onClose, onNavigate }) {
           </div>
           {activePopover === "info" && (
             <div>
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-[#3B5BFF] block mb-1">
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-[#2B4EFF] block mb-1">
                 {item.category}
               </span>
               <h4
@@ -728,7 +728,7 @@ function ShowcaseModal({ item, allItems, onClose, onNavigate }) {
                     href={item.pdf}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#3B5BFF] hover:text-[#657eff] transition-colors"
+                    className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#2B4EFF] hover:text-[#5571FF] transition-colors"
                   >
                     <span>Open PDF in full view ↗</span>
                   </a>
@@ -824,7 +824,7 @@ function ShowcaseModal({ item, allItems, onClose, onNavigate }) {
                   href={item.pdf}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#3B5BFF] hover:bg-[#2F4CE5] text-white text-[12px] font-medium shadow-sm transition-colors shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#2B4EFF] hover:bg-[#1F3EE0] text-white text-[12px] font-medium shadow-sm transition-colors shrink-0"
                 >
                   <span>Open PDF in full view ↗</span>
                 </a>
@@ -840,7 +840,7 @@ function ShowcaseModal({ item, allItems, onClose, onNavigate }) {
                   href={item.pdf}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#3B5BFF] hover:underline font-medium inline-flex items-center gap-1 shrink-0"
+                  className="text-[#2B4EFF] hover:underline font-medium inline-flex items-center gap-1 shrink-0"
                 >
                   <span>Open PDF in full view ↗</span>
                 </a>

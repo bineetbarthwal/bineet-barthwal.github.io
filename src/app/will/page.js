@@ -67,7 +67,7 @@ export default function WillCaseStudy() {
 
         {/* Case Study Header */}
         <header className="mt-8 mb-6">
-          <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#3B5BFF] block mb-2">
+          <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#2B4EFF] block mb-2">
             UX Case Study · Mobile App
           </span>
           <h1
@@ -201,7 +201,7 @@ export default function WillCaseStudy() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6">
             <div className="p-4 bg-[#F8F8F9] border border-zinc-200/80 rounded-[4px]">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#3B5BFF]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#2B4EFF]">
                 Customer Profile
               </span>
               <h3 className="font-display font-bold text-[16px] text-[#141417] mt-1 mb-1.5">
@@ -213,7 +213,7 @@ export default function WillCaseStudy() {
             </div>
 
             <div className="p-4 bg-[#F8F8F9] border border-zinc-200/80 rounded-[4px]">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#3B5BFF]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#2B4EFF]">
                 Worker Profile
               </span>
               <h3 className="font-display font-bold text-[16px] text-[#141417] mt-1 mb-1.5">
@@ -314,7 +314,7 @@ WILL (Worker App)
                   className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.01]"
                 />
               </div>
-              <span className="text-[11.5px] font-bold text-[#3B5BFF] uppercase tracking-wider">
+              <span className="text-[11.5px] font-bold text-[#2B4EFF] uppercase tracking-wider">
                 Decision 01
               </span>
               <h3
@@ -349,7 +349,7 @@ WILL (Worker App)
                   className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.01]"
                 />
               </div>
-              <span className="text-[11.5px] font-bold text-[#3B5BFF] uppercase tracking-wider">
+              <span className="text-[11.5px] font-bold text-[#2B4EFF] uppercase tracking-wider">
                 Decision 02
               </span>
               <h3
@@ -384,7 +384,7 @@ WILL (Worker App)
                   className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.01]"
                 />
               </div>
-              <span className="text-[11.5px] font-bold text-[#3B5BFF] uppercase tracking-wider">
+              <span className="text-[11.5px] font-bold text-[#2B4EFF] uppercase tracking-wider">
                 Decision 03
               </span>
               <h3
@@ -419,7 +419,7 @@ WILL (Worker App)
                   className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.01]"
                 />
               </div>
-              <span className="text-[11.5px] font-bold text-[#3B5BFF] uppercase tracking-wider">
+              <span className="text-[11.5px] font-bold text-[#2B4EFF] uppercase tracking-wider">
                 Decision 04
               </span>
               <h3
@@ -454,7 +454,7 @@ WILL (Worker App)
                   className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.01]"
                 />
               </div>
-              <span className="text-[11.5px] font-bold text-[#3B5BFF] uppercase tracking-wider">
+              <span className="text-[11.5px] font-bold text-[#2B4EFF] uppercase tracking-wider">
                 Decision 05
               </span>
               <h3
@@ -489,7 +489,7 @@ WILL (Worker App)
                   className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.01]"
                 />
               </div>
-              <span className="text-[11.5px] font-bold text-[#3B5BFF] uppercase tracking-wider">
+              <span className="text-[11.5px] font-bold text-[#2B4EFF] uppercase tracking-wider">
                 Decision 06
               </span>
               <h3

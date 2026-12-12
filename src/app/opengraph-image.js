@@ -26,7 +26,7 @@ export default function OGImage() {
             width: "56px",
             height: "56px",
             borderRadius: "50%",
-            background: "#3B5BFF",
+            background: "#2B4EFF",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -42,7 +42,7 @@ export default function OGImage() {
           style={{
             fontSize: "72px",
             fontWeight: "800",
-            color: "#3B5BFF",
+            color: "#2B4EFF",
             lineHeight: "1.0",
             letterSpacing: "-0.04em",
             marginBottom: "16px",

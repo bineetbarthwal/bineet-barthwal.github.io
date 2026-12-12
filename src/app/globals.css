@@ -1,8 +1,14 @@
 @import "tailwindcss";
 :root {
+  --brand-blue: #2B4EFF;
   --font-display: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
+}
+
+::selection {
+  background-color: rgba(43, 78, 255, 0.14);
+  color: #111111;
 }
 
 html {
@@ -196,8 +202,8 @@ body {
 }
 
 .kw:hover {
-  color: #3B5BFF;
-  text-decoration-color: #3B5BFF;
+  color: #2B4EFF;
+  text-decoration-color: #2B4EFF;
 }
 
 /* Figma Selection Box Special Effect */
@@ -249,24 +255,75 @@ body {
   opacity: 1;
 }
 
-/* Specimen Banner Horizontal Glide */
-@keyframes specimen-glide {
-  0% {
-    transform: translateX(-44px);
-  }
+/* Footer Biplane Back-to-Top Micro-Animations */
+@keyframes planeIdle {
+  0%,
   100% {
-    transform: translateX(calc(100% + 44px));
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-1px);
   }
 }
 
-.specimen-glide-track {
-  animation: specimen-glide 14s linear infinite;
+@keyframes planeProp {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes planeSmoke {
+  0% {
+    transform: translate(0px, 0px);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-6px, -2px);
+    opacity: 0;
+  }
+}
+
+.plane-idle {
+  animation: planeIdle 0.4s steps(2) infinite;
+}
+
+.plane-prop-a {
+  animation: planeProp 0.16s steps(1) infinite;
+}
+
+.plane-prop-b {
+  animation: planeProp 0.16s steps(1) -0.08s infinite;
+}
+
+.plane-smoke-1 {
+  animation: planeSmoke 1.3s linear infinite;
+}
+
+.plane-smoke-2 {
+  animation: planeSmoke 1.45s linear -0.45s infinite;
+}
+
+.plane-smoke-3 {
+  animation: planeSmoke 1.25s linear -0.85s infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .specimen-glide-track {
-    animation: none;
-    justify-content: center;
+  .plane-idle,
+  .plane-prop-a,
+  .plane-prop-b,
+  .plane-smoke {
+    animation: none !important;
+  }
+  .plane-prop-b {
+    opacity: 0;
+  }
+  .plane-smoke {
+    opacity: 0.45;
   }
 }
 

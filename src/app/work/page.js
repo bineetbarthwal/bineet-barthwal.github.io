@@ -195,7 +195,7 @@ export default function WorkPage() {
                     <div className="flex items-baseline justify-between gap-3">
                       <h2
                         style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
-                        className="font-display font-bold text-[18px] text-[#141417] group-hover:text-[#3B5BFF] transition-colors leading-snug"
+                        className="font-display font-bold text-[18px] text-[#141417] group-hover:text-[#2B4EFF] transition-colors leading-snug"
                       >
                         {project.title}
                       </h2>

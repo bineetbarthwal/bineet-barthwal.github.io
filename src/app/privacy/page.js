@@ -78,7 +78,7 @@ export default function PrivacyPolicy() {
             </h2>
             <p>
               Questions? Reach me at{" "}
-              <EmailLink className="text-[#3B5BFF] hover:underline" />
+              <EmailLink className="text-[#2B4EFF] hover:underline" />
               .
             </p>
           </section>
