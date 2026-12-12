@@ -17,6 +17,7 @@ const FOLDERS = [
     line2: "DESIGN",
     backFill: "#90BBD8",
     gradientStart: "#E2F2FF",
+    gradientStartOpacity: "0.3",
     gradientEnd: "#0268BF",
     gradientEndOpacity: "0.9",
     hairlineColor: "rgba(2, 104, 191, 0.14)",
@@ -48,15 +49,16 @@ const FOLDERS = [
     line1: "BRAND",
     line2: "IDENTITY",
     backFill: "#FDC034",
-    gradientStart: "#FFF8E7",
+    gradientStart: "#FFF7DF",
+    gradientStartOpacity: "0.44",
     gradientEnd: "#FEB608",
-    gradientEndOpacity: "0.92",
+    gradientEndOpacity: "0.93",
     hairlineColor: "rgba(217, 138, 0, 0.16)",
     shadowClass: "drop-shadow-[0_14px_22px_rgba(235,155,0,0.16)]",
     cards: [
       {
-        src: "/studio/isbacon-guidelines.jpg",
-        alt: "AI Convergence and summit visual system guidelines",
+        src: "/studio/isbacon2026/1x/Slide 3.webp",
+        alt: "ISBACON 2026 summit editorial identity spread",
         className:
           "left-[7.89%] top-[7.07%] w-[38.55%] h-[82.97%] z-[1] rotate-[-9.96deg] [@media(hover:hover)]:group-hover:translate-x-[-7px] [@media(hover:hover)]:group-hover:translate-y-[-14px] [@media(hover:hover)]:group-hover:rotate-[-15.9deg]",
       },
@@ -78,13 +80,13 @@ const FOLDERS = [
 
 export default function WorkFolders() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-12 sm:gap-14 justify-items-center py-2">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-9 sm:gap-14 justify-items-center py-2">
       {FOLDERS.map((folder) => (
         <Link
           key={folder.id}
           href={folder.href}
           aria-label={`${folder.line1} ${folder.line2}`}
-          className="group relative block w-[216px] sm:w-[224px] aspect-[262/247] select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF] rounded-[20px] active:scale-[0.985] transition-transform duration-200"
+          className="group relative block w-[216px] sm:w-[224px] aspect-[262/247] select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF] rounded-[20px] active:scale-[0.985] transition-transform duration-200"
         >
           {/* Layer 1: Back plate + ambient shadow */}
           <svg
@@ -114,10 +116,20 @@ export default function WorkFolders() {
           {/* Layer 3: Real frosted-glass blur masked to exact POCKET_PATH */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 z-10 pointer-events-none backdrop-blur-[18px]"
+            className={`absolute inset-0 z-10 pointer-events-none ${
+              folder.id === "brand"
+                ? "backdrop-blur-[18px] backdrop-brightness-[1.12] backdrop-saturate-[1.15]"
+                : "backdrop-blur-[18px]"
+            }`}
             style={{
-              backdropFilter: "blur(18px)",
-              WebkitBackdropFilter: "blur(18px)",
+              backdropFilter:
+                folder.id === "brand"
+                  ? "blur(18px) brightness(1.12) saturate(1.15)"
+                  : "blur(18px)",
+              WebkitBackdropFilter:
+                folder.id === "brand"
+                  ? "blur(18px) brightness(1.12) saturate(1.15)"
+                  : "blur(18px)",
               WebkitMaskImage: POCKET_MASK,
               maskImage: POCKET_MASK,
               WebkitMaskSize: "100% 100%",
@@ -142,7 +154,11 @@ export default function WorkFolders() {
                 y2="245.678"
                 gradientUnits="userSpaceOnUse"
               >
-                <stop offset="0%" stopColor={folder.gradientStart} stopOpacity="0.3" />
+                <stop
+                  offset="0%"
+                  stopColor={folder.gradientStart}
+                  stopOpacity={folder.gradientStartOpacity}
+                />
                 <stop
                   offset="100%"
                   stopColor={folder.gradientEnd}

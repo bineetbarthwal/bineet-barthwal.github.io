@@ -67,7 +67,7 @@ export default function MIHCaseStudy() {
 
         {/* Case Study Header */}
         <header className="mt-8 mb-6">
-          <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#2B4EFF] block mb-2">
+          <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#0268BF] block mb-2">
             UX Case Study · Conversion &amp; Web
           </span>
           <h1
@@ -124,7 +124,7 @@ export default function MIHCaseStudy() {
               href="https://www.mihinteriors.in/"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-[#2B4EFF] hover:underline decoration-[#2B4EFF] underline-offset-4 mt-0.5 block truncate rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40"
+              className="font-medium text-[#0268BF] hover:underline decoration-[#0268BF] underline-offset-4 mt-0.5 block truncate rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40"
             >
               mihinteriors.in ↗
             </a>

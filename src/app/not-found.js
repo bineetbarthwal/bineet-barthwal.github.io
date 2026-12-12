@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function NotFound() {
   return (
-    <main className="min-h-screen bg-white flex flex-col items-center justify-center px-5 sm:px-6 py-16 text-center overflow-x-clip">
+    <main className="min-h-[100svh] bg-white flex flex-col items-center justify-center px-5 sm:px-6 py-16 text-center overflow-x-clip">
       <div className="w-full max-w-[520px] mx-auto flex flex-col items-center">
         {/* Grounded Biplane Illustration with Rising Black Pixel Smoke */}
         <svg
@@ -100,21 +100,21 @@ export default function NotFound() {
           {/* 6 staggered rising black/charcoal pixel smoke puffs from engine hood */}
           <rect x="31" y="21" width="2" height="2" fill="#18181B" className="plane-ground-smoke plane-ground-smoke-1" />
           <rect x="30" y="20" width="3" height="3" fill="#27272A" className="plane-ground-smoke plane-ground-smoke-2" />
-          <rect x="31" y="20" width="2" height="2" fill="#3F3F46" className="plane-ground-smoke plane-ground-smoke-3" />
-          <rect x="32" y="20" width="3" height="3" fill="#52525B" className="plane-ground-smoke plane-ground-smoke-4" />
-          <rect x="31" y="19" width="2" height="2" fill="#71717A" className="plane-ground-smoke plane-ground-smoke-5" />
-          <rect x="32" y="19" width="2" height="2" fill="#A1A1AA" className="plane-ground-smoke plane-ground-smoke-6" />
+          <rect x="32" y="20" width="2" height="2" fill="#3F3F46" className="plane-ground-smoke plane-ground-smoke-3" />
+          <rect x="31" y="20" width="3" height="3" fill="#52525B" className="plane-ground-smoke plane-ground-smoke-4" />
+          <rect x="33" y="19" width="2" height="2" fill="#71717A" className="plane-ground-smoke plane-ground-smoke-5" />
+          <rect x="30" y="19" width="2" height="2" fill="#A1A1AA" className="plane-ground-smoke plane-ground-smoke-6" />
         </svg>
 
-        <p className="font-mono text-sm font-medium tracking-[0.14em] uppercase text-[#2B4EFF]">
+        <p className="font-mono text-sm font-medium tracking-[0.14em] uppercase text-[#0268BF]">
           ERROR 404
         </p>
 
         <h1
           style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
-          className="mt-3 text-[34px] sm:text-[46px] font-bold tracking-tight leading-[1.08] text-[#111111]"
+          className="mt-3 text-[34px] sm:text-[46px] font-bold tracking-tight leading-[1.08] text-[#111111] text-balance"
         >
-          This route went off course<span className="text-[#2B4EFF]">.</span>
+          This route went off course<span className="text-[#0268BF]">.</span>
         </h1>
 
         <p className="mt-3.5 text-[15px] leading-relaxed text-zinc-500 max-w-sm mx-auto">
@@ -124,7 +124,7 @@ export default function NotFound() {
         <div className="mt-8">
           <Link
             href="/"
-            className="group inline-flex items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 min-h-[44px] text-sm font-medium text-white bg-[#18181B] bg-gradient-to-b from-[#2A2A2D] to-[#121214] border border-[#454549] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.14)] hover:bg-[#2B4EFF] hover:from-[#3859FF] hover:to-[#2244EB] hover:border-[#2B4EFF] hover:text-white transition-all duration-200 active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]"
+            className="group inline-flex items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 min-h-[44px] text-sm font-medium text-white bg-[#18181B] bg-gradient-to-b from-[#2A2A2D] to-[#121214] border border-[#454549] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.14)] hover:bg-[#0268BF] hover:from-[#167BD1] hover:to-[#025BA8] hover:border-[#0268BF] hover:text-white transition-all duration-200 active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]"
           >
             <svg
               width="14"

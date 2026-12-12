@@ -212,15 +212,15 @@ function drawCumulusCluster(ctx, baseX, cluster, isDistant, offsetY = 0) {
   };
 
   if (isDistant) {
-    // Distant horizon cloud bank (#8AB6F4 base shifted (+1,+2), #B8DAFC top at (0,0))
-    drawPass(1, 2, "#8AB6F4", false);
-    drawPass(0, 0, "#B8DAFC", false);
+    // Distant horizon cloud bank (#87BDF0 base shifted (+1,+2), #C2E0FA top at (0,0))
+    drawPass(1, 2, "#87BDF0", false);
+    drawPass(0, 0, "#C2E0FA", false);
     return;
   }
 
   // Foreground 3-pass painter's offset: shading strictly on bottom-right underside
-  drawPass(2, 3, "#94BDF5", false); // Pass 1: Deep shadow
-  drawPass(1, 1, "#CAE4FE", false); // Pass 2: Mid-tone
+  drawPass(2, 3, "#9BC8F3", false); // Pass 1: Deep shadow
+  drawPass(1, 1, "#C9E2FA", false); // Pass 2: Mid-tone
   drawPass(0, 0, "#FFFFFF", true);  // Pass 3: Bright white top highlight
 }
 
@@ -473,8 +473,8 @@ export default function SpecimenBanner() {
     };
 
     const drawScene = (t, rawPlaneX, tCount, isStatic, activeFlag) => {
-      // 1. Sky fill (#6796E8)
-      ctx.fillStyle = "#6796E8";
+      // 1. Sky fill (#5CA4E6)
+      ctx.fillStyle = "#5CA4E6";
       ctx.fillRect(0, 0, logicalW, logicalH);
 
       // 2. Top-lit 3-pass cumulus clouds
@@ -677,7 +677,7 @@ export default function SpecimenBanner() {
       ref={containerRef}
       role="img"
       aria-label="Pixel-art red biplane towing alternating Hi I am Bineet and Available for work banners across a cumulus cloud sky"
-      className="w-full h-[92px] sm:h-[114px] rounded-none border border-zinc-200/80 bg-[#6796E8] overflow-hidden relative select-none"
+      className="w-full h-[92px] sm:h-[114px] rounded-none bg-[#5CA4E6] overflow-hidden relative select-none"
     >
       <canvas
         ref={canvasRef}

@@ -112,7 +112,7 @@ export default function Home() {
             {/* Left Column */}
             <div className="contents sm:flex sm:flex-col sm:gap-10">
               {/* Card 1: Will (4:3 Full-Bleed Frame) */}
-              <Link href="/will" className="group block order-1 sm:order-none rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40">
+              <Link href="/will" className="group block order-1 sm:order-none rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40">
                 <div className="aspect-[4/3] w-full rounded-2xl overflow-hidden bg-zinc-100 ring-1 ring-black/[0.06]">
                   <img
                     src="/images/will-thumbnail-1.jpg"
@@ -123,7 +123,7 @@ export default function Home() {
                   />
                 </div>
                 <h3 className="mt-3.5 text-[15px] leading-[1.4] text-[#111111]">
-                  <span className="font-semibold text-[#111111] group-hover:text-[#2B4EFF] transition-colors">Will</span>
+                  <span className="font-semibold text-[#111111] group-hover:text-[#0268BF] transition-colors">Will</span>
                   <span className="font-normal text-[#27272A]">
                     {" "}
                     – Service booking app bridging urban homes and skilled workers
@@ -142,7 +142,7 @@ export default function Home() {
               </Link>
 
               {/* Card 3: ISBACON 2026 (1:1 Full-Bleed Frame) */}
-              <Link href="/studio" className="group block order-3 sm:order-none rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40">
+              <Link href="/studio" className="group block order-3 sm:order-none rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40">
                 <div className="aspect-[4/3] sm:aspect-square w-full rounded-2xl overflow-hidden bg-zinc-100 ring-1 ring-black/[0.06]">
                   <img
                     src="/studio/isbacon2026/1x/Slide 1.webp"
@@ -153,7 +153,7 @@ export default function Home() {
                   />
                 </div>
                 <h3 className="mt-3.5 text-[15px] leading-[1.4] text-[#111111]">
-                  <span className="font-semibold text-[#111111] group-hover:text-[#2B4EFF] transition-colors">ISBACON 2026</span>
+                  <span className="font-semibold text-[#111111] group-hover:text-[#0268BF] transition-colors">ISBACON 2026</span>
                   <span className="font-normal text-[#27272A]">
                     {" "}
                     – National summit identity and 40+ asset visual system
@@ -175,7 +175,7 @@ export default function Home() {
             {/* Right Column */}
             <div className="contents sm:flex sm:flex-col sm:gap-10">
               {/* Card 2: MiH Interiors (1:1 Full-Bleed Frame) */}
-              <Link href="/mih" className="group block order-2 sm:order-none rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40">
+              <Link href="/mih" className="group block order-2 sm:order-none rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40">
                 <div className="aspect-[4/3] sm:aspect-square w-full rounded-2xl overflow-hidden bg-zinc-100 ring-1 ring-black/[0.06]">
                   <img
                     src="/images/mih-interiors.png"
@@ -186,7 +186,7 @@ export default function Home() {
                   />
                 </div>
                 <h3 className="mt-3.5 text-[15px] leading-[1.4] text-[#111111]">
-                  <span className="font-semibold text-[#111111] group-hover:text-[#2B4EFF] transition-colors">MiH Interiors</span>
+                  <span className="font-semibold text-[#111111] group-hover:text-[#0268BF] transition-colors">MiH Interiors</span>
                   <span className="font-normal text-[#27272A]">
                     {" "}
                     – Guided quote-estimation flow for an interior studio
@@ -208,10 +208,10 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => handleCopyEmail("card")}
-                className="group block w-full text-left cursor-pointer order-4 sm:order-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF] focus-visible:ring-offset-4 rounded-2xl"
+                className="group block w-full text-left cursor-pointer order-4 sm:order-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF] focus-visible:ring-offset-4 rounded-2xl"
               >
                 <div
-                  className="aspect-[4/3] w-full rounded-2xl border border-dashed border-zinc-200 bg-[#FAFAFA] hover:border-[#2B4EFF]/60 group-hover:border-[#2B4EFF]/60 relative overflow-hidden flex flex-col items-center justify-center transition-colors duration-200 px-6"
+                  className="aspect-[4/3] w-full rounded-2xl border border-dashed border-zinc-200 bg-[#FAFAFA] hover:border-[#0268BF]/60 group-hover:border-[#0268BF]/60 relative overflow-hidden flex flex-col items-center justify-center transition-colors duration-200 px-6"
                   style={{
                     backgroundImage: "radial-gradient(#D4D4D8 1px, transparent 1px)",
                     backgroundSize: "14px 14px",
@@ -220,19 +220,19 @@ export default function Home() {
                   <p className="text-[26px] sm:text-[30px] font-semibold tracking-[-0.03em] leading-[1.1] text-[#111111] text-center">
                     Your project,
                     <br />
-                    next<span className="text-[#2B4EFF]">.</span>
+                    next<span className="text-[#0268BF]">.</span>
                   </p>
                   <span
                     className={`mt-3 font-mono text-[11px] transition-colors ${
                       copiedSource === "card"
                         ? "text-[#16A34A]"
-                        : "text-zinc-400 group-hover:text-[#2B4EFF]"
+                        : "text-zinc-400 group-hover:text-[#0268BF]"
                     }`}
                   >
                     {copiedSource === "card" ? "copied to clipboard ✓" : "hello@bineet.in"}
                   </span>
                 </div>
-                <span className="mt-3.5 inline-flex items-center gap-1.5 text-[15px] font-medium text-[#111111] group-hover:text-[#2B4EFF] transition-colors">
+                <span className="mt-3.5 inline-flex items-center gap-1.5 text-[15px] font-medium text-[#111111] group-hover:text-[#0268BF] transition-colors">
                   <span>Let&apos;s work together</span>
                   <span className="inline-block transition-transform duration-200 group-hover:translate-x-0.5">
                     →
@@ -322,17 +322,17 @@ export default function Home() {
             style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
             className="font-display font-extrabold text-[32px] leading-[1.08] sm:text-[52px] sm:leading-[1.02] text-[#111111] tracking-tight -ml-[0.04em]"
           >
-            Let&apos;s work together<span className="text-[#2B4EFF]">.</span>
+            Let&apos;s work together<span className="text-[#0268BF]">.</span>
           </h2>
 
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 sm:gap-x-6 text-sm font-medium text-[#111111]">
             <button
               type="button"
               onClick={() => handleCopyEmail("footer")}
-              className={`inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 transition-colors cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40 ${
+              className={`inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 transition-colors cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40 ${
                 copiedSource === "footer"
                   ? "text-[#16A34A]"
-                  : "hover:text-[#2B4EFF] hover:underline decoration-[#2B4EFF] underline-offset-4"
+                  : "hover:text-[#0268BF] hover:underline decoration-[#0268BF] underline-offset-4"
               }`}
             >
               {copiedSource === "footer" ? (
@@ -363,7 +363,7 @@ export default function Home() {
               href="https://www.linkedin.com/in/bineet-barthwal/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#2B4EFF] hover:underline decoration-[#2B4EFF] underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40"
+              className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#0268BF] hover:underline decoration-[#0268BF] underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40"
             >
               LinkedIn
             </a>
@@ -372,16 +372,16 @@ export default function Home() {
               href="/resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#2B4EFF] hover:underline decoration-[#2B4EFF] underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40"
+              className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#0268BF] hover:underline decoration-[#0268BF] underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40"
             >
               Resume
             </a>
           </div>
 
-          <div className="mt-12 pt-5 border-t border-zinc-200/70 flex flex-col-reverse items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3 text-xs text-zinc-400">
+          <div className="mt-7 pt-5 sm:mt-10 sm:pt-6 border-t border-zinc-200/70 flex flex-col-reverse items-start gap-3.5 sm:gap-4 sm:flex-row sm:items-center sm:justify-between text-xs text-zinc-400">
             <div className="flex items-center gap-4">
               <span>&copy; 2027 Bineet Barthwal</span>
-              <Link className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#2B4EFF] transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40" href="/privacy">
+              <Link className="inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-[#0268BF] transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40" href="/privacy">
                 Privacy Policy
               </Link>
             </div>
@@ -389,7 +389,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="group inline-flex items-center gap-2.5 min-h-[40px] sm:min-h-0 text-xs text-zinc-400 hover:text-[#2B4EFF] transition-colors cursor-pointer py-1 px-0 sm:px-1.5 sm:-mr-1.5 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B4EFF]/40"
+              className="group inline-flex items-center gap-2.5 min-h-[40px] sm:min-h-0 -ml-2 sm:ml-0 text-xs text-zinc-400 hover:text-[#0268BF] transition-colors cursor-pointer py-1 px-0 sm:px-1.5 sm:-mr-1.5 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40"
             >
               <svg
                 shapeRendering="crispEdges"

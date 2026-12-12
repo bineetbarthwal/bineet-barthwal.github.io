@@ -87,14 +87,14 @@ export default function GlassFolder({
               ) : (
                 <>
                   <span className="w-[32px] h-[32px] rounded-[9px] bg-white shadow-[0_2px_5px_rgba(0,0,0,0.05)] border border-black/[0.04] flex items-center justify-center">
-                    <span className="w-[20px] h-[20px] rounded-[5px] bg-[#2B4EFF] text-white flex items-center justify-center text-[9.5px] font-bold tracking-tight font-sans-custom">
+                    <span className="w-[20px] h-[20px] rounded-[5px] bg-[#0268BF] text-white flex items-center justify-center text-[9.5px] font-bold tracking-tight font-sans-custom">
                       Ai
                     </span>
                   </span>
                   <span className="w-[32px] h-[32px] rounded-[9px] bg-white shadow-[0_2px_5px_rgba(0,0,0,0.05)] border border-black/[0.04] flex items-center justify-center">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                       <rect x="3" y="3" width="7" height="7" rx="1.5" fill="#F59E0B"/>
-                      <rect x="14" y="3" width="7" height="7" rx="1.5" fill="#2B4EFF"/>
+                      <rect x="14" y="3" width="7" height="7" rx="1.5" fill="#0268BF"/>
                       <rect x="14" y="14" width="7" height="7" rx="1.5" fill="#10B981"/>
                       <rect x="3" y="14" width="7" height="7" rx="1.5" fill="#18181B"/>
                     </svg>
