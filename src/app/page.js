@@ -43,13 +43,13 @@ export default function Home() {
           {/* Name Display Heading (Bricolage Grotesque 800) */}
           <h1
             style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
-            className="font-display font-extrabold text-[54px] sm:text-[68px] text-[#3B5BFF] tracking-[-0.045em] leading-[0.98]"
+            className="font-display font-extrabold text-[54px] sm:text-[68px] text-[#111111] tracking-tight leading-[0.98]"
           >
             Bineet Barthwal
           </h1>
 
           {/* Tagline (Clean medium/semibold weight like reference) */}
-          <p className="font-sans-custom font-medium text-[20px] sm:text-[22px] text-[#141417] mt-5 tracking-[-0.02em] leading-[1.35]">
+          <p className="font-sans-custom font-medium text-[20px] sm:text-[22px] text-zinc-700 mt-5 tracking-[-0.02em] leading-[1.35]">
             I design products that convert and brands that scale.
           </p>
 

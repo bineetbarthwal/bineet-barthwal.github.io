@@ -10,14 +10,14 @@ export default function NotFound() {
   return (
     <main className="min-h-screen bg-white text-[#141417] flex flex-col justify-center">
       <div className="max-w-[590px] mx-auto w-full px-6 py-20">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F4F4F6] text-[12px] font-medium text-[#3B5BFF] mb-6">
-          <span className="w-2 h-2 rounded-full bg-[#3B5BFF]" />
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F4F4F6] text-[12px] font-medium text-[#3F3F46] mb-6">
+          <span className="w-2 h-2 rounded-full bg-[#111111]" />
           <span>404 · Page not found</span>
         </div>
 
         <h1
           style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
-          className="font-display font-extrabold text-[40px] sm:text-[52px] text-[#3B5BFF] tracking-[-0.04em] leading-[1.02]"
+          className="font-display font-extrabold text-[40px] sm:text-[52px] text-[#111111] tracking-tight leading-[1.02]"
         >
           This page doesn&apos;t exist.
         </h1>
