@@ -2,6 +2,7 @@
 import Link from "next/link";
 import GlassFolder from "@/components/GlassFolder";
 import EmailLink from "@/components/EmailLink";
+import SpecimenBanner from "@/components/SpecimenBanner";
 
 /* ─── Main Homepage ─── */
 export default function Home() {
@@ -25,18 +26,15 @@ export default function Home() {
       {/* HERO SECTION: Single aligned editorial column */}
       {/* ═══════════════════════════════════════════ */}
       <section id="home" className="relative flex flex-col justify-center overflow-hidden">
-        <div className="relative z-10 max-w-[590px] mx-auto w-full px-6 pt-10">
+        <div className="relative z-10 max-w-[590px] mx-auto w-full px-6 pt-6 sm:pt-8">
 
-          {/* Top Header Row */}
-          <div className="flex items-center justify-between mb-10">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F4F4F6] text-[13px] font-medium text-[#3F3F46]">
-              <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
-              <span>Available for work</span>
-            </div>
+          {/* Editorial Specimen Strip Banner */}
+          <div className="mb-6">
+            <SpecimenBanner />
           </div>
 
           {/* Role (Clean sans-serif, subtle grey) */}
-          <div className="text-[14px] text-[#6E6E77] leading-[1.45] mb-5 font-normal">
+          <div className="text-[14px] text-[#6E6E77] leading-[1.45] mb-3 font-normal">
             <p>Product &amp; Brand Designer</p>
           </div>
 
@@ -80,7 +78,7 @@ export default function Home() {
           </div>
 
           {/* Bento Folders Row */}
-          <div className="mt-24 sm:mt-28 grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
+          <div className="mt-12 sm:mt-14 grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
             <GlassFolder
               variant="product"
               title="Product Design"

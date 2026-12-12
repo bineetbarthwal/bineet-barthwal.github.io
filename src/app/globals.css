@@ -249,3 +249,24 @@ body {
   opacity: 1;
 }
 
+/* Specimen Banner Horizontal Glide */
+@keyframes specimen-glide {
+  0% {
+    transform: translateX(-44px);
+  }
+  100% {
+    transform: translateX(calc(100% + 44px));
+  }
+}
+
+.specimen-glide-track {
+  animation: specimen-glide 14s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .specimen-glide-track {
+    animation: none;
+    justify-content: center;
+  }
+}
+
