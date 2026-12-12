@@ -47,7 +47,7 @@ export default function VisualCraftPage() {
             <Link href="/work/visual-craft/campus-tank" className="block group">
               <div className="aspect-video bg-gray-200 rounded-xl overflow-hidden relative">
                 <div className="w-full h-full group-hover:opacity-90 transition-opacity">
-                  <img src="/images/campustank.jpg" alt="Campus Tank" className="w-full h-full object-cover" />
+                  <img src="/images/campustank.jpg" alt="Campus Tank" draggable={false} className="w-full h-full object-cover" />
                 </div>
               </div>
               <h3
@@ -62,7 +62,7 @@ export default function VisualCraftPage() {
             <Link href="/work/visual-craft/ai-convergence" className="block group">
               <div className="aspect-video bg-gray-200 rounded-xl overflow-hidden relative">
                 <div className="w-full h-full group-hover:opacity-90 transition-opacity">
-                  <img src="/images/aiconvergence.jpg" alt="AI Convergence" className="w-full h-full object-cover" />
+                  <img src="/images/aiconvergence.jpg" alt="AI Convergence" draggable={false} className="w-full h-full object-cover" />
                 </div>
               </div>
               <h3
@@ -77,7 +77,7 @@ export default function VisualCraftPage() {
             <Link href="/work/visual-craft/ai-fest" className="block group">
               <div className="aspect-video bg-gray-200 rounded-xl overflow-hidden relative">
                 <div className="w-full h-full group-hover:opacity-90 transition-opacity">
-                  <img src="/images/aifest.jpg" alt="AI Fest" className="w-full h-full object-cover" />
+                  <img src="/images/aifest.jpg" alt="AI Fest" draggable={false} loading="lazy" className="w-full h-full object-cover" />
                 </div>
               </div>
               <h3
@@ -92,7 +92,7 @@ export default function VisualCraftPage() {
             <Link href="/work/visual-craft/hack-with-uttarpradesh" className="block group">
               <div className="aspect-video bg-gray-200 rounded-xl overflow-hidden relative">
                 <div className="w-full h-full group-hover:opacity-90 transition-opacity">
-                  <img src="/images/havkwithup.jpg" alt="Hack With Uttarpradesh" className="w-full h-full object-cover" />
+                  <img src="/images/havkwithup.jpg" alt="Hack With Uttarpradesh" draggable={false} loading="lazy" className="w-full h-full object-cover" />
                 </div>
               </div>
               <h3
@@ -107,7 +107,7 @@ export default function VisualCraftPage() {
             <Link href="/work/visual-craft/sandbox" className="block group">
               <div className="aspect-video bg-gray-200 rounded-xl overflow-hidden relative">
                 <div className="w-full h-full group-hover:opacity-90 transition-opacity">
-                  <img src="/images/sandbox.png" alt="Sandbox" className="w-full h-full object-cover" />
+                  <img src="/images/sandbox.png" alt="Sandbox" draggable={false} loading="lazy" className="w-full h-full object-cover" />
                 </div>
               </div>
               <h3

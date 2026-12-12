@@ -55,6 +55,7 @@ export default function AIConvergencePage() {
               <img
                 src={src}
                 alt={`AI Convergence branding asset ${index + 1}`}
+                draggable={false}
                 className="w-full h-full object-contain"
                 loading="lazy"
               />

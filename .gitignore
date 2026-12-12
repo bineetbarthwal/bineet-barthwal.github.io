@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local design source files & agent docs
+/designfiles/
+/designs/
+AGENTS.md
+CLAUDE.md
+*.log
+*log.txt

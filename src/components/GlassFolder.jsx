@@ -53,7 +53,7 @@ export default function GlassFolder({
               >
                 <img
                   src={src}
-                  alt=""
+                  alt={`${title} preview ${i + 1}`}
                   draggable={false}
                   className="w-full h-full rounded-[9px] object-cover object-top"
                 />

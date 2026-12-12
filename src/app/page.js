@@ -150,6 +150,7 @@ export default function Home() {
                 src="/images/will-thumbnail-1.jpg"
                 alt="Will: service marketplace app"
                 draggable={false}
+                loading="lazy"
                 className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
               />
             </Link>
@@ -180,6 +181,7 @@ export default function Home() {
                 src="/images/mih-interiors.png"
                 alt="MIH Interiors: conversion-focused website"
                 draggable={false}
+                loading="lazy"
                 className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
               />
             </Link>
@@ -255,6 +257,7 @@ export default function Home() {
                 src="/images/bineet-illustration.jpg"
                 alt="Bineet Barthwal"
                 draggable={false}
+                loading="lazy"
                 className="w-full h-full object-cover object-center"
               />
             </div>
@@ -263,7 +266,8 @@ export default function Home() {
                 I&apos;m a designer with a{" "}
                 <span
                   tabIndex={0}
-                  className="kw inline !inline relative underline decoration-dashed underline-offset-4 cursor-default"
+                  style={{ display: "inline" }}
+                  className="kw inline! relative underline decoration-dashed underline-offset-4 cursor-default"
                 >
                   B.Sc. in Statistics and an MBA in Business Analytics
                   <span className="kw-pop flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white border border-zinc-200/90 shadow-xl">

@@ -181,6 +181,7 @@ export default function WillCaseStudy() {
               src="/images/chowk.png"
               alt="The Chowk: Daily Wage Labour Market"
               draggable={false}
+              loading="lazy"
               className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.01]"
             />
             <div className="absolute bottom-2.5 right-2.5 px-2 py-1 bg-black/60 backdrop-blur-xs text-white text-[11px] font-medium rounded opacity-0 group-hover:opacity-100 transition-opacity">
@@ -309,6 +310,7 @@ WILL (Worker App)
                   src="/images/decision-1.png"
                   alt="Decision 01: Two Separate Apps"
                   draggable={false}
+                  loading="lazy"
                   className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.01]"
                 />
               </div>
@@ -343,6 +345,7 @@ WILL (Worker App)
                   src="/images/decision-2.png"
                   alt="Decision 02: Hindi and Voice Navigation"
                   draggable={false}
+                  loading="lazy"
                   className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.01]"
                 />
               </div>
@@ -376,6 +379,8 @@ WILL (Worker App)
                 <img
                   src="/images/decision-3.png"
                   alt="Decision 03: Refundable Booking Fee"
+                  draggable={false}
+                  loading="lazy"
                   className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.01]"
                 />
               </div>
@@ -409,6 +414,8 @@ WILL (Worker App)
                 <img
                   src="/images/decision-4.png"
                   alt="Decision 04: Dual OTP Verification"
+                  draggable={false}
+                  loading="lazy"
                   className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.01]"
                 />
               </div>
@@ -442,6 +449,8 @@ WILL (Worker App)
                 <img
                   src="/images/decision-5.png"
                   alt="Decision 05: Automated Assignment"
+                  draggable={false}
+                  loading="lazy"
                   className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.01]"
                 />
               </div>
@@ -475,6 +484,8 @@ WILL (Worker App)
                 <img
                   src="/images/decision-6.png"
                   alt="Decision 06: Visual Process Diagrams"
+                  draggable={false}
+                  loading="lazy"
                   className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.01]"
                 />
               </div>
@@ -576,6 +587,7 @@ WILL (Worker App)
               <img
                 src={zoomImage.src}
                 alt={zoomImage.alt}
+                draggable={false}
                 className="max-w-full max-h-[82vh] object-contain rounded-[4px] border border-white/10 shadow-2xl"
               />
               {zoomImage.alt && (

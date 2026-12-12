@@ -57,6 +57,7 @@ export default function SandboxPage() {
               <img
                 src={src}
                 alt={`Sandbox branding asset ${index + 1}`}
+                draggable={false}
                 className="w-full h-full object-contain"
                 loading="lazy"
               />

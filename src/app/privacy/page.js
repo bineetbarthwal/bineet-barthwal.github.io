@@ -1,10 +1,11 @@
 import Link from "next/link";
+import EmailLink from "@/components/EmailLink";
 
 export const metadata = {
   title: "Privacy Policy",
   description:
     "Privacy policy for Bineet Barthwal's portfolio: data collection, cookies, and your rights.",
-  alternates: { canonical: "/privacy" },
+  alternates: { canonical: "https://bineet.in/privacy" },
 };
 
 export default function PrivacyPolicy() {
@@ -77,12 +78,7 @@ export default function PrivacyPolicy() {
             </h2>
             <p>
               Questions? Reach me at{" "}
-              <a
-                href="mailto:hello@bineet.in"
-                className="text-[#3B5BFF] hover:underline"
-              >
-                hello@bineet.in
-              </a>
+              <EmailLink className="text-[#3B5BFF] hover:underline" />
               .
             </p>
           </section>

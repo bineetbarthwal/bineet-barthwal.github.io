@@ -27,7 +27,7 @@ export const metadata = {
   },
   description:
     "Product & Brand Designer specialising in UI/UX, B2B SaaS workflows, and visual identity systems. Based in India, open to work.",
-  alternates: { canonical: "./" },
+  alternates: { canonical: "https://bineet.in" },
   openGraph: {
     type: "website",
     siteName: "Bineet Barthwal",

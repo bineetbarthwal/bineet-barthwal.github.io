@@ -109,6 +109,8 @@ export default function LogosPage() {
               <img 
                 src={logo.thumbnail} 
                 alt={logo.name}
+                draggable={false}
+                loading="lazy"
                 className={`w-full h-full object-contain ${logo.images.length > 0 ? 'group-hover:scale-105 transition-transform duration-500' : ''}`}
                 onError={(e) => {
                   e.target.style.display = 'none';
@@ -158,6 +160,7 @@ export default function LogosPage() {
                     <img 
                       src={imgSrc} 
                       alt={`${selectedLogo.name} showcase ${index + 1}`}
+                      draggable={false}
                       className="w-full h-full object-contain"
                       loading="lazy"
                     />
@@ -169,6 +172,7 @@ export default function LogosPage() {
                     key={index} 
                     src={imgSrc} 
                     alt={`${selectedLogo.name} showcase ${index + 1}`}
+                    draggable={false}
                     className="w-full h-auto block"
                     loading="lazy"
                   />

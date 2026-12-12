@@ -977,7 +977,7 @@ export default function BrandBentoPage() {
         {/* Bento Grid — 1→2→1→2 rhythm inside 590px; full-width=aspect-video, half-width=aspect-[4/3] */}
         <motion.div layout className="grid grid-cols-12 gap-3.5 mt-7">
           <AnimatePresence mode="popLayout">
-            {filteredItems.map((item) => {
+            {filteredItems.map((item, idx) => {
               return (
                 <motion.div
                   key={item.id}
@@ -994,6 +994,7 @@ export default function BrandBentoPage() {
                     src={item.src}
                     alt={item.title}
                     draggable={false}
+                    loading={idx < 2 ? "eager" : "lazy"}
                     className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
 

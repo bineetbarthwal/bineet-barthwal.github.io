@@ -166,7 +166,7 @@ export default function WorkPage() {
         {/* Case Study Feed */}
         <div className="flex flex-col gap-8 mt-8">
           <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project) => {
+            {filteredProjects.map((project, idx) => {
               const cardContent = (
                 <div className="flex flex-col">
                   {/* Thumbnail Container */}
@@ -175,6 +175,7 @@ export default function WorkPage() {
                       src={project.image}
                       alt={project.title}
                       draggable={false}
+                      loading={idx === 0 ? "eager" : "lazy"}
                       className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.015]"
                     />
 
