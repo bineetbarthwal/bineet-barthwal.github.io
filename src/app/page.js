@@ -48,43 +48,9 @@ export default function Home() {
             Bineet Barthwal
           </h1>
 
-          {/* Tagline (Clean medium/semibold weight like reference) */}
-          <p className="font-sans-custom font-medium text-[20px] sm:text-[22px] text-zinc-700 mt-5 tracking-[-0.02em] leading-[1.35]">
-            I design products that convert and brands that scale.
-          </p>
-
-          {/* Hero Bio (Zero em-dashes, no React mention, clean keyword hovers) */}
-          <p className="font-sans-custom font-normal text-[15.5px] text-[#52525B] mt-3.5 leading-[1.65] max-w-[530px]">
-            I combine analytical thinking with visual craft to turn complex workflows into
-            intuitive digital products and build cohesive brand identities from the ground
-            up. From B2B SaaS platforms and conversion-focused web experiences to
-            large-scale campaign systems, I design and ship across{" "}
-            <span className="kw kw-figma">
-              Figma
-              <span className="kw-figma-handle -top-[3px] -left-[3px]" />
-              <span className="kw-figma-handle -top-[3px] -right-[3px]" />
-              <span className="kw-figma-handle -bottom-[3px] -left-[3px]" />
-              <span className="kw-figma-handle -bottom-[3px] -right-[3px]" />
-              <span className="kw-pop px-2 py-0.5 rounded bg-[#8B5CF6] text-white text-[11px] font-medium shadow-md">
-                ✦ Auto Layout
-              </span>
-            </span>{" "}
-            and{" "}
-            <span className="kw">
-              Adobe Creative Cloud
-              <span className="kw-pop flex items-center gap-1 px-2 py-1 rounded-full bg-white border border-zinc-200 shadow-lg">
-                <span className="w-5 h-5 rounded-[5px] bg-[#330000] text-[#FF9A00] text-[10px] font-bold flex items-center justify-center">
-                  Ai
-                </span>
-                <span className="w-5 h-5 rounded-[5px] bg-[#49021F] text-[#FF3366] text-[10px] font-bold flex items-center justify-center">
-                  Id
-                </span>
-                <span className="w-5 h-5 rounded-[5px] bg-[#001E36] text-[#31A8FF] text-[10px] font-bold flex items-center justify-center">
-                  Ps
-                </span>
-              </span>
-            </span>
-            .
+          {/* Hero Bio */}
+          <p className="font-sans-custom font-normal text-[15.5px] text-[#52525B] mt-5 leading-[1.65] max-w-[530px]">
+            I design product interfaces and brand identities. Over the last four years, I&apos;ve built everything from startup event systems and print publications to B2B web apps, mostly in Figma and Adobe.
           </p>
 
           {/* Hero CTA Row */}
