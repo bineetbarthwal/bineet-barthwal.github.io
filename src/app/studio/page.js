@@ -895,9 +895,9 @@ export default function BrandBentoPage() {
   const handleNavigate = useCallback((newItem) => setLightboxItem(newItem), []);
 
   return (
-    <main className="min-h-screen bg-white text-[#141417]">
+    <main className="min-h-screen bg-white text-[#141417] overflow-x-clip">
       {/* ── 590px LOCKED CONTAINER ─────────────────────────────────── */}
-      <div className="max-w-[590px] mx-auto px-4 sm:px-6 pt-10">
+      <div className="max-w-[590px] mx-auto px-5 sm:px-6 pt-10">
         {/* Top Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-9">
           <Link className="btn-secondary-pill" href="/">
@@ -944,7 +944,7 @@ export default function BrandBentoPage() {
         {/* Header */}
         <h1
           style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
-          className="font-display font-extrabold text-[38px] sm:text-[44px] text-[#141417] tracking-[-0.04em] leading-[1.02]"
+          className="font-display font-extrabold text-[32px] sm:text-[44px] text-[#141417] tracking-[-0.04em] leading-[1.08] sm:leading-[1.02]"
         >
           Brand &amp; Visuals
         </h1>
@@ -1062,7 +1062,7 @@ export default function BrandBentoPage() {
 
       {/* ── FOOTER ─────────────────────────────────────────────────── */}
       <footer className="w-full bg-white pt-20 pb-16">
-        <div className="max-w-[590px] mx-auto px-6">
+        <div className="max-w-[590px] mx-auto px-5 sm:px-6">
           <div className="inline-flex items-center gap-2 text-[14px] font-normal text-[#52525B] mb-4">
             <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
             <span>Open to work · India</span>
@@ -1070,7 +1070,7 @@ export default function BrandBentoPage() {
 
           <h2
             style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
-            className="font-display font-extrabold text-[44px] sm:text-[56px] text-[#111113] tracking-[-0.04em] leading-[1.02]"
+            className="font-display font-extrabold text-[32px] sm:text-[56px] text-[#111113] tracking-[-0.04em] leading-[1.08] sm:leading-[1.02]"
           >
             Have a product or <br className="hidden sm:block" />
             brand in mind?

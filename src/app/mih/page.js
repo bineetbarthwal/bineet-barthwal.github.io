@@ -19,11 +19,11 @@ export default function MIHCaseStudy() {
   }, [zoomImage, closeZoom]);
 
   return (
-    <main className="min-h-screen bg-white text-[#141417]">
+    <main className="min-h-screen bg-white text-[#141417] overflow-x-clip">
       {/* ── 590px LOCKED CONTAINER ─────────────────────────────────── */}
-      <article className="max-w-[590px] mx-auto px-6 pt-10 pb-20">
+      <article className="max-w-[590px] mx-auto px-5 sm:px-6 pt-10 pb-20">
         {/* Top Navigation Bar: matches /studio and /work 1:1 */}
-        <div className="flex items-center justify-between mb-9">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-9">
           <Link className="btn-secondary-pill" href="/work">
             <svg
               width="14"
@@ -72,7 +72,7 @@ export default function MIHCaseStudy() {
           </span>
           <h1
             style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
-            className="font-display font-extrabold text-[32px] sm:text-[38px] text-[#141417] tracking-[-0.035em] leading-[1.08]"
+            className="font-display font-extrabold text-[28px] sm:text-[38px] text-[#141417] tracking-[-0.035em] leading-[1.1] sm:leading-[1.08]"
           >
             MiH Interiors: Studio Website Built to Convert
           </h1>
@@ -103,7 +103,7 @@ export default function MIHCaseStudy() {
         </div>
 
         {/* Project Meta Grid */}
-        <div className="grid grid-cols-3 gap-3 p-4 my-8 bg-[#F8F8F9] border border-zinc-200/80 rounded-[4px] text-[13px]">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 my-8 bg-[#F8F8F9] border border-zinc-200/80 rounded-[4px] text-[13px]">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A] block">
               Domain

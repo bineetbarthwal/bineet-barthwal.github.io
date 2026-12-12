@@ -84,11 +84,11 @@ export default function WorkPage() {
   }, [modalItem, closeModal]);
 
   return (
-    <main className="min-h-screen bg-white text-[#141417]">
+    <main className="min-h-screen bg-white text-[#141417] overflow-x-clip">
       {/* ── 590px LOCKED CONTAINER ─────────────────────────────────── */}
-      <div className="max-w-[590px] mx-auto px-6 pt-10 pb-20">
+      <div className="max-w-[590px] mx-auto px-5 sm:px-6 pt-10 pb-20">
         {/* Top Bar: matches /studio 1:1 */}
-        <div className="flex items-center justify-between mb-9">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-9">
           <Link className="btn-secondary-pill" href="/">
             <svg
               width="14"
@@ -133,7 +133,7 @@ export default function WorkPage() {
         {/* Page Header */}
         <h1
           style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
-          className="font-display font-extrabold text-[32px] sm:text-[36px] text-[#141417] tracking-[-0.03em] leading-[1.05] mt-10"
+          className="font-display font-extrabold text-[28px] sm:text-[36px] text-[#141417] tracking-[-0.03em] leading-[1.08] sm:leading-[1.05] mt-10"
         >
           Product &amp; UX Design
         </h1>
@@ -192,7 +192,7 @@ export default function WorkPage() {
 
                   {/* Editorial Meta Row Below Thumbnail */}
                   <div className="mt-3.5">
-                    <div className="flex items-baseline justify-between gap-3">
+                    <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-3">
                       <h2
                         style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
                         className="font-display font-bold text-[18px] text-[#141417] group-hover:text-[#2B4EFF] transition-colors leading-snug"
@@ -327,7 +327,7 @@ export default function WorkPage() {
 
       {/* ── FOOTER ─────────────────────────────────────────────────── */}
       <footer className="w-full bg-white pt-10 pb-16">
-        <div className="max-w-[590px] mx-auto px-6">
+        <div className="max-w-[590px] mx-auto px-5 sm:px-6">
           <div className="inline-flex items-center gap-2 text-[14px] font-normal text-[#52525B] mb-4">
             <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
             <span>Open to work · India</span>
@@ -335,7 +335,7 @@ export default function WorkPage() {
 
           <h2
             style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
-            className="font-display font-extrabold text-[40px] sm:text-[52px] text-[#111113] tracking-[-0.04em] leading-[1.02]"
+            className="font-display font-extrabold text-[32px] sm:text-[52px] text-[#111113] tracking-[-0.04em] leading-[1.08] sm:leading-[1.02]"
           >
             Have a product or <br className="hidden sm:block" />
             brand in mind?

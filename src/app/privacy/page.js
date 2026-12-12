@@ -10,8 +10,8 @@ export const metadata = {
 
 export default function PrivacyPolicy() {
   return (
-    <main className="min-h-screen bg-white text-[#141417]">
-      <div className="max-w-[590px] mx-auto px-6 pt-10 pb-24">
+    <main className="min-h-screen bg-white text-[#141417] overflow-x-clip">
+      <div className="max-w-[590px] mx-auto px-5 sm:px-6 pt-10 pb-24">
         {/* Back button */}
         <div className="mb-9">
           <Link href="/" className="btn-secondary-pill">
@@ -24,7 +24,7 @@ export default function PrivacyPolicy() {
 
         <h1
           style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
-          className="font-display font-extrabold text-[38px] sm:text-[44px] text-[#141417] tracking-[-0.04em] leading-[1.02]"
+          className="font-display font-extrabold text-[32px] sm:text-[44px] text-[#141417] tracking-[-0.04em] leading-[1.08] sm:leading-[1.02]"
         >
           Privacy Policy
         </h1>

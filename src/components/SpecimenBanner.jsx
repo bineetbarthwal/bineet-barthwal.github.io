@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-const LOGICAL_H = 56;
+const BASE_FLIGHT_SPEED = 32;
 const FRAME_INTERVAL_MS = 1000 / 24;
 
 // 28x13 side-view red biplane sprite matrix (flying left-to-right)
@@ -198,28 +198,28 @@ function drawPixelLine(ctx, x0, y0, x1, y1, color) {
 }
 
 // Top-lit 3-pass cumulus cluster with billowing top and flat horizontal base
-function drawCumulusCluster(ctx, baseX, cluster, isDistant) {
+function drawCumulusCluster(ctx, baseX, cluster, isDistant, offsetY = 0) {
   const { puffs, baseY, minX, maxX } = cluster;
 
   const drawPass = (ox, oy, color, shrinkLower) => {
     ctx.fillStyle = color;
-    ctx.fillRect(Math.round(baseX + minX + ox), Math.round(baseY - 4 + oy), maxX - minX, 8);
+    ctx.fillRect(Math.round(baseX + minX + ox), Math.round(baseY + offsetY - 4 + oy), maxX - minX, 8);
     for (const [px, py, r, isLower] of puffs) {
       const rad = shrinkLower && isLower ? Math.max(4, r - 1) : r;
-      drawSolidCircle(ctx, baseX + px + ox, py + oy, rad, color);
+      drawSolidCircle(ctx, baseX + px + ox, py + offsetY + oy, rad, color);
     }
   };
 
   if (isDistant) {
-    // Distant horizon cloud bank (#7B9DF6 base shifted (+1,+2), #AAC3FA top at (0,0))
-    drawPass(1, 2, "#7B9DF6", false);
-    drawPass(0, 0, "#AAC3FA", false);
+    // Distant horizon cloud bank (#8AB6F4 base shifted (+1,+2), #B8DAFC top at (0,0))
+    drawPass(1, 2, "#8AB6F4", false);
+    drawPass(0, 0, "#B8DAFC", false);
     return;
   }
 
   // Foreground 3-pass painter's offset: shading strictly on bottom-right underside
-  drawPass(2, 3, "#89A7F7", false); // Pass 1: Deep shadow
-  drawPass(1, 1, "#BED2FC", false); // Pass 2: Mid-tone
+  drawPass(2, 3, "#94BDF5", false); // Pass 1: Deep shadow
+  drawPass(1, 1, "#CAE4FE", false); // Pass 2: Mid-tone
   drawPass(0, 0, "#FFFFFF", true);  // Pass 3: Bright white top highlight
 }
 
@@ -243,6 +243,7 @@ export default function SpecimenBanner() {
     let reduceMotion = reducedMotionQuery.matches;
 
     let logicalW = 270;
+    let logicalH = 56;
     let isHovered = false;
     let speedMultiplier = 1;
     let passCount = 1;
@@ -253,13 +254,16 @@ export default function SpecimenBanner() {
     let lastDrawTime = 0;
     let rafId = null;
 
+    const getPlaneBaseY = () => (logicalH < 56 ? 9 : 14);
+
     const contrails = [];
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
       logicalW = Math.max(120, Math.round(rect.width / 2));
+      logicalH = window.innerWidth < 640 ? 46 : 56;
       canvas.width = logicalW;
-      canvas.height = LOGICAL_H;
+      canvas.height = logicalH;
       ctx.imageSmoothingEnabled = false;
 
       if (!hasInitialized) {
@@ -275,6 +279,7 @@ export default function SpecimenBanner() {
 
     const drawClouds = (t) => {
       const wrapW = Math.max(logicalW + 96, 360);
+      const cloudOffsetY = logicalH < 56 ? -6 : 0;
 
       // 2-3 slower distant pale-blue cloud banks low along the horizon
       const backShift = (t * 2.0) % wrapW;
@@ -324,7 +329,7 @@ export default function SpecimenBanner() {
         for (const rep of [0, wrapW]) {
           const bx = bank.x - backShift + rep;
           if (bx < -70 || bx > logicalW + 70) continue;
-          drawCumulusCluster(ctx, bx, bank, true);
+          drawCumulusCluster(ctx, bx, bank, true, cloudOffsetY);
         }
       }
 
@@ -389,7 +394,7 @@ export default function SpecimenBanner() {
         for (const rep of [0, wrapW]) {
           const fx = bank.x - frontShift + rep;
           if (fx < -72 || fx > logicalW + 72) continue;
-          drawCumulusCluster(ctx, fx, bank, false);
+          drawCumulusCluster(ctx, fx, bank, false, cloudOffsetY);
         }
       }
 
@@ -407,7 +412,7 @@ export default function SpecimenBanner() {
           [4, 49, 10, true],
         ],
       };
-      drawCumulusCluster(ctx, 0, leftEdgeCluster, false);
+      drawCumulusCluster(ctx, 0, leftEdgeCluster, false, cloudOffsetY);
 
       const rightEdgeCluster = {
         baseY: 54,
@@ -422,7 +427,7 @@ export default function SpecimenBanner() {
           [-4, 49, 10, true],
         ],
       };
-      drawCumulusCluster(ctx, logicalW, rightEdgeCluster, false);
+      drawCumulusCluster(ctx, logicalW, rightEdgeCluster, false, cloudOffsetY);
     };
 
     const drawBiplane = (px, py, tCount) => {
@@ -453,16 +458,16 @@ export default function SpecimenBanner() {
     };
 
     const drawScene = (t, rawPlaneX, tCount, isStatic, activeFlag) => {
-      // 1. Sky fill (#5B82F2)
-      ctx.fillStyle = "#5B82F2";
-      ctx.fillRect(0, 0, logicalW, LOGICAL_H);
+      // 1. Sky fill (#6796E8)
+      ctx.fillStyle = "#6796E8";
+      ctx.fillRect(0, 0, logicalW, logicalH);
 
       // 2. Top-lit 3-pass cumulus clouds
       drawClouds(t);
 
       const px = Math.round(rawPlaneX);
       const bobY = isStatic ? 0 : Math.round(Math.sin(t * 2.4) * 0.7);
-      const py = 14 + bobY;
+      const py = getPlaneBaseY() + bobY;
 
       // 3. Subtle dotted 1x1 white contrails trailing from wingtip and tail
       if (!isStatic) {
@@ -536,9 +541,7 @@ export default function SpecimenBanner() {
       tickCount += 1;
 
       const activeFlag = passCount % 2 === 1 ? flagPass1 : flagPass2;
-      const totalSpan = logicalW + activeFlag.width + ROPE_LEN + 32;
-      const baseSpeed = totalSpan / 12.5;
-      flightX += dt * baseSpeed * speedMultiplier;
+      flightX += dt * BASE_FLIGHT_SPEED * speedMultiplier;
 
       if (flightX - (activeFlag.width + ROPE_LEN) > logicalW + 8) {
         passCount += 1;
@@ -546,7 +549,7 @@ export default function SpecimenBanner() {
       }
 
       const px = Math.round(flightX);
-      const py = 14 + Math.round(Math.sin(time * 2.4) * 0.7);
+      const py = getPlaneBaseY() + Math.round(Math.sin(time * 2.4) * 0.7);
 
       // Update & emit subtle dotted 1x1 white contrails behind wingtip and tail
       for (let i = 0; i < contrails.length; i++) {
@@ -610,7 +613,7 @@ export default function SpecimenBanner() {
       ref={containerRef}
       role="img"
       aria-label="Pixel-art red biplane towing alternating Hi I am Bineet and Available for work banners across a cumulus cloud sky"
-      className="w-full h-[108px] sm:h-[114px] rounded-2xl border border-zinc-200/80 bg-[#5B82F2] overflow-hidden relative select-none"
+      className="w-full h-[92px] sm:h-[114px] rounded-xl sm:rounded-2xl border border-zinc-200/80 bg-[#6796E8] overflow-hidden relative select-none"
     >
       <canvas
         ref={canvasRef}

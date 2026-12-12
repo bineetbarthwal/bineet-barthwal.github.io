@@ -30,7 +30,7 @@ export default function GlassFolder({
   ];
 
   return (
-    <Link className="block group select-none w-full" data-cursor="hand" href={href}>
+    <Link className="block group select-none w-full rounded-[20px] active:scale-[0.99] transition-transform duration-150" data-cursor="hand" href={href}>
       <motion.div
         initial="initial"
         whileHover="hover"
