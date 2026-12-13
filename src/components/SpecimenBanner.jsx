@@ -2,36 +2,16 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import {
+  SKY_COLOR,
+  PLANE_W,
+  PLANE_H,
+  drawCumulusCluster,
+  drawBiplaneSprite,
+} from "@/lib/pixelSky";
 
 const BASE_FLIGHT_SPEED = 32;
 const FRAME_INTERVAL_MS = 1000 / 24;
-
-// 28x13 side-view red biplane sprite matrix (flying left-to-right)
-// O=#8C1D18, R=#E03E2D, L=#F47158, W=#FFFFFF, C=#BCE0FD, K=#1E293B
-const BIPLANE_MATRIX = [
-  "...........OOOOOOOOOO.......",
-  "..........OLWLLLLLLRRO......",
-  "..........ORWRRRRRRRRO......",
-  ".OOO........K......K........",
-  ".ORRO.....OKCCKO...K..OOO...",
-  ".ORROOOOOORRRRRRRRRLLLLROK..",
-  "..ORRRRRRRRRRRRRRRRRRRRRKK..",
-  "..ORRRRRRRRRRRRRRRRRRRRRKK..",
-  "...OOOOOOOOOOOOOOOOOOOOOK...",
-  "...........ORWRRRRRRRO......",
-  "............OOOOOOOOO.......",
-  "..............K....K........",
-  ".............KK...KK........",
-];
-
-const SPRITE_COLORS = {
-  O: "#8C1D18",
-  R: "#E03E2D",
-  L: "#F47158",
-  W: "#FFFFFF",
-  C: "#BCE0FD",
-  K: "#1E293B",
-};
 
 // Explicit 4x5 integer bitmap pixel font for A-Z, comma, and space (3px for I/T, 5px for M/W)
 const PIXEL_FONT = {
@@ -66,7 +46,6 @@ const PIXEL_FONT = {
 
 const FLAG_H = 13;
 const ROPE_LEN = 8;
-const PLANE_W = 28;
 
 function measureBitmapText(text) {
   let w = 0;
@@ -86,11 +65,11 @@ function measureBitmapText(text) {
   return w;
 }
 
-function createFlagAssets(text, withGreenDot) {
+function createFlagAssets(text, dotColor = null) {
   const textW = measureBitmapText(text);
   const notchDepth = 5;
   const padLeft = 5;
-  const dotSection = withGreenDot ? 7 : 0; // 3x3 dot + 4px gap
+  const dotSection = dotColor ? 7 : 0; // 3x3 dot + 4px gap
   const padRight = 5;
   const flagW = notchDepth + padLeft + dotSection + textW + padRight + 1;
 
@@ -122,8 +101,8 @@ function createFlagAssets(text, withGreenDot) {
 
     let cursorX = notchDepth + padLeft;
 
-    if (withGreenDot) {
-      fctx.fillStyle = "#22C55E";
+    if (dotColor) {
+      fctx.fillStyle = dotColor;
       fctx.fillRect(cursorX, 5, 3, 3);
       cursorX += dotSection;
     }
@@ -161,16 +140,6 @@ function createFlagAssets(text, withGreenDot) {
   };
 }
 
-function drawSolidCircle(ctx, cx, cy, r, color) {
-  ctx.fillStyle = color;
-  const icx = Math.round(cx);
-  const icy = Math.round(cy);
-  for (let dy = -r; dy <= r; dy++) {
-    const dx = Math.floor(Math.sqrt(r * r - dy * dy));
-    ctx.fillRect(icx - dx, icy + dy, dx * 2 + 1, 1);
-  }
-}
-
 function drawPixelLine(ctx, x0, y0, x1, y1, color) {
   ctx.fillStyle = color;
   let ix0 = Math.round(x0);
@@ -198,32 +167,6 @@ function drawPixelLine(ctx, x0, y0, x1, y1, color) {
   }
 }
 
-// Top-lit 3-pass cumulus cluster with billowing top and flat horizontal base
-function drawCumulusCluster(ctx, baseX, cluster, isDistant, offsetY = 0) {
-  const { puffs, baseY, minX, maxX } = cluster;
-
-  const drawPass = (ox, oy, color, shrinkLower) => {
-    ctx.fillStyle = color;
-    ctx.fillRect(Math.round(baseX + minX + ox), Math.round(baseY + offsetY - 4 + oy), maxX - minX, 8);
-    for (const [px, py, r, isLower] of puffs) {
-      const rad = shrinkLower && isLower ? Math.max(4, r - 1) : r;
-      drawSolidCircle(ctx, baseX + px + ox, py + offsetY + oy, rad, color);
-    }
-  };
-
-  if (isDistant) {
-    // Distant horizon cloud bank (#87BDF0 base shifted (+1,+2), #C2E0FA top at (0,0))
-    drawPass(1, 2, "#87BDF0", false);
-    drawPass(0, 0, "#C2E0FA", false);
-    return;
-  }
-
-  // Foreground 3-pass painter's offset: shading strictly on bottom-right underside
-  drawPass(2, 3, "#9BC8F3", false); // Pass 1: Deep shadow
-  drawPass(1, 1, "#C9E2FA", false); // Pass 2: Mid-tone
-  drawPass(0, 0, "#FFFFFF", true);  // Pass 3: Bright white top highlight
-}
-
 function isPointInBox(pt, box) {
   return Boolean(
     pt &&
@@ -241,6 +184,9 @@ export default function SpecimenBanner() {
   const canvasRef = useRef(null);
   const planeHitboxRef = useRef({ x: -100, y: -100, width: 0, height: 0 });
   const pointerRef = useRef(null);
+  const isLaunchingRef = useRef(false);
+  const launchTimeoutRef = useRef(null);
+  const startLaunchRef = useRef(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -251,8 +197,14 @@ export default function SpecimenBanner() {
     if (!ctx) return;
     ctx.imageSmoothingEnabled = false;
 
-    const flagPass1 = createFlagAssets("HI, I AM BINEET", false);
-    const flagPass2 = createFlagAssets("AVAILABLE FOR WORK", true);
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    const flagPass1 = createFlagAssets("HI, I AM BINEET", null);
+    const flagPass2 = createFlagAssets("AVAILABLE FOR WORK", "#22C55E");
+    const flagPass3 = createFlagAssets(
+      isCoarsePointer ? "TAP TO FLY" : "CLICK TO FLY",
+      "#0268BF"
+    );
+    const flagPasses = [flagPass1, flagPass2, flagPass3];
 
     const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let reduceMotion = reducedMotionQuery.matches;
@@ -261,7 +213,7 @@ export default function SpecimenBanner() {
     let logicalH = 56;
     let isHovered = false;
     let speedMultiplier = 1;
-    let passCount = 1;
+    let passIndex = 0;
     let flightX = 140;
     let hasInitialized = false;
     let time = 0;
@@ -269,14 +221,17 @@ export default function SpecimenBanner() {
     let lastDrawTime = 0;
     let rafId = null;
 
-    const getPlaneBaseY = () => (logicalH < 56 ? 9 : 14);
+    const getPlaneBaseY = () => (logicalH < 56 ? 13 : 14);
 
     const contrails = [];
+    const exhaustPuffs = [];
+    const puffScheduleMs = [0, 35, 75, 115, 155];
+    let launch = null;
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
       logicalW = Math.max(120, Math.round(rect.width / 2));
-      logicalH = window.innerWidth < 640 ? 46 : 56;
+      logicalH = window.innerWidth < 640 ? 54 : 56;
       canvas.width = logicalW;
       canvas.height = logicalH;
       ctx.imageSmoothingEnabled = false;
@@ -294,7 +249,7 @@ export default function SpecimenBanner() {
 
     const drawClouds = (t) => {
       const wrapW = Math.max(logicalW + 96, 360);
-      const cloudOffsetY = logicalH < 56 ? -6 : 0;
+      const cloudOffsetY = logicalH - 56;
 
       // 2-3 slower distant pale-blue cloud banks low along the horizon
       const backShift = (t * 2.0) % wrapW;
@@ -445,44 +400,50 @@ export default function SpecimenBanner() {
       drawCumulusCluster(ctx, logicalW, rightEdgeCluster, false, cloudOffsetY);
     };
 
-    const drawBiplane = (px, py, tCount) => {
-      // Optional sprite swap point: replace matrix loop with ctx.drawImage(biplaneImg, px, py) for /biplane.png
-      for (let row = 0; row < BIPLANE_MATRIX.length; row++) {
-        const line = BIPLANE_MATRIX[row];
-        for (let col = 0; col < line.length; col++) {
-          const ch = line[col];
-          if (ch === ".") continue;
-          ctx.fillStyle = SPRITE_COLORS[ch];
-          ctx.fillRect(px + col, py + row, 1, 1);
-        }
+    const drawFlagStrip = (t, activeFlag, leftX, baseY) => {
+      const flagW = activeFlag.width;
+      let minFlagY = baseY;
+      let maxFlagY = baseY + FLAG_H;
+
+      for (let sx = 0; sx < flagW; sx++) {
+        const distFromRope = flagW - 1 - sx;
+        const ropeRamp = Math.min(1, distFromRope / 12);
+        const amplitude = sx < activeFlag.trailEnd ? 1.8 : 1.0 * ropeRamp;
+        const wave = Math.sin(t * 4.2 - distFromRope * 0.065);
+        const stripOffsetY = Math.round(wave * amplitude);
+        const isTrough = wave > 0.35 && distFromRope >= 12;
+        const stripY = baseY + stripOffsetY;
+
+        if (stripY < minFlagY) minFlagY = stripY;
+        if (stripY + FLAG_H > maxFlagY) maxFlagY = stripY + FLAG_H;
+
+        ctx.drawImage(
+          isTrough ? activeFlag.shaded : activeFlag.normal,
+          sx,
+          0,
+          1,
+          FLAG_H,
+          leftX + sx,
+          stripY,
+          1,
+          FLAG_H
+        );
       }
 
-      // Spinning propeller at col 26 alternating between rows 4..9 and 5..8
-      const propPhase = Math.floor(tCount / 2) % 2;
-      if (propPhase === 0) {
-        ctx.fillStyle = "#E2E8F0";
-        ctx.fillRect(px + 26, py + 4, 1, 6);
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(px + 26, py + 5, 1, 4);
-      } else {
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(px + 26, py + 5, 1, 4);
-        ctx.fillStyle = "#E2E8F0";
-        ctx.fillRect(px + 26, py + 6, 1, 2);
-      }
+      return { minFlagY, maxFlagY };
     };
 
-    const drawScene = (t, rawPlaneX, tCount, isStatic, activeFlag) => {
+    const drawScene = (t, rawPlaneX, tCount, isStatic, activeFlag, launchFrame = null) => {
       // 1. Sky fill (#5CA4E6)
-      ctx.fillStyle = "#5CA4E6";
+      ctx.fillStyle = SKY_COLOR;
       ctx.fillRect(0, 0, logicalW, logicalH);
 
       // 2. Top-lit 3-pass cumulus clouds
       drawClouds(t);
 
       const px = Math.round(rawPlaneX);
-      const bobY = isStatic ? 0 : Math.round(Math.sin(t * 2.4) * 0.7);
-      const py = getPlaneBaseY() + bobY;
+      const bobY = isStatic || launchFrame ? 0 : Math.round(Math.sin(t * 2.4) * 0.7);
+      const py = launchFrame ? launchFrame.planeY : getPlaneBaseY() + bobY;
 
       // 3. Subtle dotted 1x1 white contrails trailing from wingtip and tail
       if (!isStatic) {
@@ -499,6 +460,45 @@ export default function SpecimenBanner() {
         }
       }
 
+      if (launchFrame) {
+        // 4a. Fade & detach trailing flag cleanly over the first ~100ms
+        if (launchFrame.flagAlpha > 0) {
+          ctx.save();
+          ctx.globalAlpha = launchFrame.flagAlpha;
+          const detachedLeft = Math.round(launchFrame.detachedFlagLeftX);
+          const detachedY = Math.round(launchFrame.detachedFlagBaseY);
+          const stubRight = detachedLeft + launchFrame.detachedFlag.width + 2;
+          drawPixelLine(ctx, stubRight, detachedY + 5, stubRight - 3, detachedY + 2, "#475569");
+          drawPixelLine(ctx, stubRight, detachedY + 6, stubRight - 3, detachedY + 10, "#475569");
+          drawFlagStrip(
+            launchFrame.detachedTime,
+            launchFrame.detachedFlag,
+            detachedLeft,
+            detachedY
+          );
+          ctx.restore();
+        }
+
+        // 4b. Crisp 2x2 / 3x3 white exhaust puffs trailing behind the tail
+        ctx.fillStyle = "#FFFFFF";
+        for (const puff of exhaustPuffs) {
+          const drawSize = puff.age > 210 ? Math.max(2, puff.size - 1) : puff.size;
+          ctx.fillRect(Math.round(puff.x), Math.round(puff.y), drawSize, drawSize);
+        }
+
+        // 5. Pitched 28x13 red biplane ascending to the right
+        ctx.save();
+        ctx.translate(px + 14, py + 7);
+        ctx.rotate(launchFrame.pitchRad);
+        drawBiplaneSprite(ctx, -14, -7, tCount % 2);
+        ctx.restore();
+
+        if (pointerRef.current) {
+          canvas.style.cursor = "pointer";
+        }
+        return;
+      }
+
       // 4. Crisp 1px dark-grey V-bridle (8px) + gently waving 13px cloth flag
       const flagW = activeFlag.width;
       const flagRightX = px - ROPE_LEN;
@@ -509,39 +509,24 @@ export default function SpecimenBanner() {
       drawPixelLine(ctx, px + 1, py + 5, ropeAttachX, flagBaseY + 2, "#475569");
       drawPixelLine(ctx, px + 1, py + 6, ropeAttachX, flagBaseY + 10, "#475569");
 
-      for (let sx = 0; sx < flagW; sx++) {
-        const distFromRope = flagW - 1 - sx;
-        const ropeRamp = Math.min(1, distFromRope / 12);
-        const amplitude = sx < activeFlag.trailEnd ? 1.8 : 1.0 * ropeRamp;
-        const wave = Math.sin(t * 4.2 - distFromRope * 0.065);
-        const stripOffsetY = Math.round(wave * amplitude);
-        const isTrough = wave > 0.35 && distFromRope >= 12;
-
-        ctx.drawImage(
-          isTrough ? activeFlag.shaded : activeFlag.normal,
-          sx,
-          0,
-          1,
-          FLAG_H,
-          flagLeftX + sx,
-          flagBaseY + stripOffsetY,
-          1,
-          FLAG_H
-        );
-      }
+      const { minFlagY, maxFlagY } = drawFlagStrip(t, activeFlag, flagLeftX, flagBaseY);
 
       // 5. 28x13 side-view red biplane + spinning prop
-      drawBiplane(px, py, tCount);
+      drawBiplaneSprite(ctx, px, py, Math.floor(tCount / 2) % 2);
 
-      // Update live CSS-pixel hitbox around biplane sprite (with 10px padding)
+      // Update live CSS-pixel hitbox covering biplane + trailing banner (with 8px padding)
+      const combinedLeft = flagLeftX;
+      const combinedRight = px + PLANE_W;
+      const combinedTop = Math.min(py, minFlagY);
+      const combinedBottom = Math.max(py + PLANE_H, maxFlagY);
       const scaleX = (canvas.clientWidth || logicalW * 2) / logicalW;
       const scaleY = (canvas.clientHeight || logicalH * 2) / logicalH;
-      const pad = 10;
+      const pad = 8;
       planeHitboxRef.current = {
-        x: px * scaleX - pad,
-        y: py * scaleY - pad,
-        width: BIPLANE_MATRIX[0].length * scaleX + pad * 2,
-        height: BIPLANE_MATRIX.length * scaleY + pad * 2,
+        x: combinedLeft * scaleX - pad,
+        y: combinedTop * scaleY - pad,
+        width: (combinedRight - combinedLeft) * scaleX + pad * 2,
+        height: (combinedBottom - combinedTop) * scaleY + pad * 2,
       };
       if (pointerRef.current) {
         canvas.style.cursor = isPointInBox(pointerRef.current, planeHitboxRef.current)
@@ -558,24 +543,73 @@ export default function SpecimenBanner() {
 
       rafId = requestAnimationFrame(tick);
 
-      if (now - lastDrawTime < FRAME_INTERVAL_MS) return;
+      if (!launch?.active && now - lastDrawTime < FRAME_INTERVAL_MS) return;
       const dt =
         lastDrawTime === 0
           ? FRAME_INTERVAL_MS / 1000
           : Math.min(0.1, (now - lastDrawTime) / 1000);
       lastDrawTime = now;
 
-      const targetMult = isHovered ? 0.5 : 1;
-      speedMultiplier += (targetMult - speedMultiplier) * 0.18;
-
       time += dt;
       tickCount += 1;
 
-      const activeFlag = passCount % 2 === 1 ? flagPass1 : flagPass2;
+      if (launch?.active) {
+        const elapsed = Math.max(0, now - launch.startedAt);
+        const progress = Math.min(1, elapsed / 280);
+        const accelSpeed = launch.startSpeed + 340 * (progress * progress);
+        flightX += dt * accelSpeed;
+
+        const pitchProgress = Math.min(1, elapsed / 95);
+        const pitchEase = 1 - Math.pow(1 - pitchProgress, 2);
+        const pitchRad = ((-8 * Math.PI) / 180) * pitchEase;
+        const climbY = -Math.sin(Math.abs(pitchRad)) * ((flightX - launch.startFlightX) * 0.85);
+
+        const px = Math.round(flightX);
+        const py = Math.round(launch.startBaseY + climbY);
+
+        while (
+          launch.nextPuffIndex < puffScheduleMs.length &&
+          elapsed >= puffScheduleMs[launch.nextPuffIndex]
+        ) {
+          const idx = launch.nextPuffIndex;
+          exhaustPuffs.push({
+            x: px - (idx % 2),
+            y: py + 6 + ((idx % 3) - 1),
+            size: idx % 2 === 0 ? 3 : 2,
+            vx: -26 - idx * 5,
+            vy: 4 + (idx % 2) * 3,
+            age: 0,
+          });
+          launch.nextPuffIndex += 1;
+        }
+
+        for (let i = 0; i < exhaustPuffs.length; i++) {
+          exhaustPuffs[i].x += exhaustPuffs[i].vx * dt;
+          exhaustPuffs[i].y += exhaustPuffs[i].vy * dt;
+          exhaustPuffs[i].age += dt * 1000;
+        }
+
+        const flagProgress = Math.min(1, elapsed / 100);
+        drawScene(time, flightX, tickCount, false, launch.detachedFlag, {
+          planeY: py,
+          pitchRad,
+          flagAlpha: Math.max(0, 1 - flagProgress),
+          detachedFlag: launch.detachedFlag,
+          detachedFlagLeftX: launch.detachedFlagLeftX - flagProgress * 3,
+          detachedFlagBaseY: launch.detachedFlagBaseY + flagProgress * 1.5,
+          detachedTime: launch.detachedTime,
+        });
+        return;
+      }
+
+      const targetMult = isHovered ? 0.5 : 1;
+      speedMultiplier += (targetMult - speedMultiplier) * 0.18;
+
+      const activeFlag = flagPasses[passIndex];
       flightX += dt * BASE_FLIGHT_SPEED * speedMultiplier;
 
       if (flightX - (activeFlag.width + ROPE_LEN) > logicalW + 8) {
-        passCount += 1;
+        passIndex = (passIndex + 1) % flagPasses.length;
         flightX = -PLANE_W - 4;
       }
 
@@ -593,6 +627,26 @@ export default function SpecimenBanner() {
       }
 
       drawScene(time, flightX, tickCount, false, activeFlag);
+    };
+
+    startLaunchRef.current = () => {
+      const activeFlag = flagPasses[passIndex];
+      const startBobY = Math.round(Math.sin(time * 2.4) * 0.7);
+      const startBaseY = getPlaneBaseY() + startBobY;
+      const px = Math.round(flightX);
+      exhaustPuffs.length = 0;
+      launch = {
+        active: true,
+        startedAt: performance.now(),
+        startFlightX: flightX,
+        startBaseY,
+        startSpeed: BASE_FLIGHT_SPEED * speedMultiplier,
+        detachedFlag: activeFlag,
+        detachedFlagLeftX: px - ROPE_LEN - activeFlag.width,
+        detachedFlagBaseY: startBaseY,
+        detachedTime: time,
+        nextPuffIndex: 0,
+      };
     };
 
     const handleMouseEnter = () => {
@@ -636,6 +690,12 @@ export default function SpecimenBanner() {
       container.removeEventListener("mouseleave", handleMouseLeave);
       reducedMotionQuery.removeEventListener("change", handleMotionChange);
       if (rafId !== null) cancelAnimationFrame(rafId);
+      if (launchTimeoutRef.current !== null) {
+        clearTimeout(launchTimeoutRef.current);
+        launchTimeoutRef.current = null;
+      }
+      isLaunchingRef.current = false;
+      startLaunchRef.current = null;
     };
   }, []);
 
@@ -666,10 +726,21 @@ export default function SpecimenBanner() {
   };
 
   const handleCanvasClick = (e) => {
+    if (isLaunchingRef.current) return;
     const pt = getCanvasPoint(e);
-    if (isPointInBox(pt, planeHitboxRef.current)) {
-      router.push("/404");
+    if (!isPointInBox(pt, planeHitboxRef.current)) return;
+
+    isLaunchingRef.current = true;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      router.push("/fly");
+      return;
     }
+
+    startLaunchRef.current?.();
+    launchTimeoutRef.current = window.setTimeout(() => {
+      router.push("/fly");
+    }, 280);
   };
 
   return (
@@ -677,7 +748,7 @@ export default function SpecimenBanner() {
       ref={containerRef}
       role="img"
       aria-label="Pixel-art red biplane towing alternating Hi I am Bineet and Available for work banners across a cumulus cloud sky"
-      className="w-full h-[92px] sm:h-[114px] rounded-none bg-[#5CA4E6] overflow-hidden relative select-none"
+      className="-mx-5 w-[calc(100%+2.5rem)] h-[108px] sm:mx-0 sm:w-full sm:h-[114px] rounded-none bg-[#5CA4E6] overflow-hidden relative select-none"
     >
       <canvas
         ref={canvasRef}

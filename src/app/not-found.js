@@ -124,7 +124,7 @@ export default function NotFound() {
         <div className="mt-8">
           <Link
             href="/"
-            className="group inline-flex items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 min-h-[44px] text-sm font-medium text-white bg-[#18181B] bg-gradient-to-b from-[#2A2A2D] to-[#121214] border border-[#454549] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.14)] hover:bg-[#0268BF] hover:from-[#167BD1] hover:to-[#025BA8] hover:border-[#0268BF] hover:text-white transition-all duration-200 active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]"
+            className="group inline-flex items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 min-h-[44px] text-sm font-medium text-white bg-[#18181B] bg-gradient-to-b from-[#2A2A2D] to-[#121214] border border-[#454549] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.14)] hover:bg-[#18181B] hover:from-[#2F2F35] hover:to-[#16161A] hover:border-[#0268BF] hover:text-white transition-all duration-200 active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]"
           >
             <svg
               width="14"

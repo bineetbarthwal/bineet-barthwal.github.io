@@ -78,7 +78,7 @@ body {
 .btn-dark-pill:hover {
   border-color: #0268BF;
   color: #ffffff;
-  background: linear-gradient(180deg, #167BD1 0%, #025BA8 100%);
+  background: linear-gradient(180deg, #2F2F35 0%, #16161A 100%);
 }
 
 .btn-primary-pill:active,
@@ -346,7 +346,95 @@ body {
   animation: planeGroundSmoke 2.75s ease-out -2.15s infinite;
 }
 
+@keyframes emojiWave {
+  0% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(16deg);
+  }
+  55% {
+    transform: rotate(-10deg);
+  }
+  80% {
+    transform: rotate(8deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes emojiTilt {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  35% {
+    transform: rotate(-12deg) scale(1.08);
+  }
+  70% {
+    transform: rotate(8deg) scale(1.04);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes emojiPop {
+  0% {
+    transform: scale(0.85);
+  }
+  45% {
+    transform: scale(1.18);
+  }
+  75% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes storyUnlock {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+    background-color: rgba(2, 104, 191, 0.08);
+  }
+  28% {
+    opacity: 1;
+    transform: translateY(0px);
+    background-color: rgba(2, 104, 191, 0.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px);
+    background-color: rgba(2, 104, 191, 0);
+  }
+}
+
+.animate-emoji-wave {
+  animation: emojiWave 0.65s ease-out forwards;
+}
+
+.animate-emoji-tilt {
+  animation: emojiTilt 0.65s ease-out forwards;
+}
+
+.animate-emoji-pop {
+  animation: emojiPop 0.65s ease-out forwards;
+}
+
+.animate-story-unlock {
+  animation: storyUnlock 0.85s ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-emoji-wave,
+  .animate-emoji-tilt,
+  .animate-emoji-pop,
+  .animate-story-unlock {
+    animation: none !important;
+  }
   .plane-idle,
   .plane-prop-a,
   .plane-prop-b,

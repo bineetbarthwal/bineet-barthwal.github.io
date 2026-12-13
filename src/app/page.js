@@ -37,26 +37,26 @@ export default function Home() {
       {/* HERO SECTION: Single aligned editorial column */}
       {/* ═══════════════════════════════════════════ */}
       <section id="home" className="relative flex flex-col justify-center overflow-hidden">
-        <div className="relative z-10 max-w-[590px] mx-auto w-full px-5 sm:px-6 pt-7 sm:pt-7">
+        <div className="relative z-10 max-w-[590px] mx-auto w-full px-5 sm:px-6 pt-0 sm:pt-7">
 
           {/* Interactive Dot-Matrix Strip */}
           <SpecimenBanner />
 
           {/* Role (Clean sans-serif, subtle grey) */}
-          <div className="text-[14px] text-[#6E6E77] leading-[1.45] mt-8 mb-3 font-normal">
+          <div className="text-[14px] text-[#6E6E77] leading-[1.45] mt-7 sm:mt-8 mb-2 sm:mb-3 font-normal">
             <p>Product &amp; Brand Designer</p>
           </div>
 
           {/* Name Display Heading (Bricolage Grotesque 800) */}
           <h1
             style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
-            className="font-display font-extrabold text-[34px] leading-[1.08] sm:text-[68px] sm:leading-[0.98] text-[#111111] tracking-tight -ml-[0.055em]"
+            className="font-display font-extrabold text-[clamp(34px,11vw,48px)] leading-[1.02] sm:text-[68px] sm:leading-[0.98] text-[#111111] tracking-tight -ml-[0.055em]"
           >
             Bineet Barthwal
           </h1>
 
           {/* Hero Bio */}
-          <p className="font-sans-custom font-normal text-[15.5px] text-[#52525B] mt-5 leading-[1.65] max-w-[530px]">
+          <p className="font-sans-custom font-normal text-[15.5px] text-[#52525B] mt-4 sm:mt-5 leading-[1.65] max-w-[530px]">
             I design product interfaces and brand identities. Over the last four years, I&apos;ve built everything from startup event systems and print publications to B2B web apps, mostly in Figma and Adobe.
           </p>
 
