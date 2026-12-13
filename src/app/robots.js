@@ -4,7 +4,7 @@ export default function robots() {
       {
         userAgent: ["Googlebot", "Bingbot", "*"],
         allow: "/",
-        disallow: ["/resume.pdf", "/api/"],
+        disallow: ["/resume.pdf", "/bineet-resume.pdf", "/api/"],
       },
       {
         userAgent: [

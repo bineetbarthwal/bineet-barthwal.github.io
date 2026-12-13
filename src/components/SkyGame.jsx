@@ -428,7 +428,7 @@ export default function SkyGame() {
         // Relaxed obstacle scroll & spacing
         const scrollSpeed = Math.min(MAX_SCROLL_SPEED, BASE_SCROLL_SPEED + g.score * 0.65);
         if (g.gates.length === 0) {
-          spawnGate(g, g.logicalW + 34);
+          spawnGate(g, g.logicalW + 8);
         } else {
           const lastGate = g.gates[g.gates.length - 1];
           if (lastGate.x <= g.logicalW - GATE_SPACING) {
@@ -510,11 +510,11 @@ export default function SkyGame() {
     };
 
     const drawBackgroundClouds = (g) => {
-      const wrapW = Math.max(g.logicalW + 100, 360);
+      const periodW = 340;
       const offsetY = g.logicalH - 56;
       const t = g.time;
 
-      const backShift = (t * 4.0) % wrapW;
+      const backShift = (t * 4.0) % periodW;
       const distantBanks = [
         {
           x: 20,
@@ -545,14 +545,14 @@ export default function SkyGame() {
       ];
 
       for (const bank of distantBanks) {
-        for (const rep of [0, wrapW]) {
+        for (let rep = 0; rep <= g.logicalW + periodW; rep += periodW) {
           const bx = bank.x - backShift + rep;
           if (bx < -70 || bx > g.logicalW + 70) continue;
           drawCumulusCluster(ctx, bx, bank, true, offsetY);
         }
       }
 
-      const frontShift = (t * 8.0) % wrapW;
+      const frontShift = (t * 8.0) % periodW;
       const foregroundBanks = [
         {
           x: 0,
@@ -596,7 +596,7 @@ export default function SkyGame() {
       ];
 
       for (const bank of foregroundBanks) {
-        for (const rep of [0, wrapW]) {
+        for (let rep = 0; rep <= g.logicalW + periodW; rep += periodW) {
           const fx = bank.x - frontShift + rep;
           if (fx < -72 || fx > g.logicalW + 72) continue;
           drawCumulusCluster(ctx, fx, bank, false, offsetY);
@@ -697,7 +697,7 @@ export default function SkyGame() {
       onPointerDown={handleViewportPointerDown}
       className="min-h-[100svh] bg-white flex flex-col justify-center px-5 sm:px-6 py-10 overflow-x-clip touch-manipulation select-none"
     >
-      <div className="w-full max-w-[590px] mx-auto">
+      <div className="max-w-[860px] w-full mx-auto">
         {/* Top HUD Bar */}
         <div className="mb-3 flex items-center justify-between gap-4">
           <BackButton href="/" label="Back to home" />
@@ -718,7 +718,7 @@ export default function SkyGame() {
         {/* Canvas Playfield (Sharp 0px corners, zero outer border/chrome) */}
         <div
           ref={containerRef}
-          className="relative w-full h-[54svh] min-h-[400px] max-h-[480px] sm:h-[360px] sm:min-h-0 sm:max-h-none rounded-none bg-[#5CA4E6] overflow-hidden select-none touch-none"
+          className="relative w-full h-[54svh] min-h-[400px] max-h-[480px] sm:h-[440px] sm:min-h-0 sm:max-h-none rounded-none bg-[#5CA4E6] overflow-hidden select-none touch-none"
         >
           <canvas
             ref={canvasRef}
