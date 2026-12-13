@@ -412,6 +412,21 @@ body {
   }
 }
 
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .animate-emoji-wave {
   animation: emojiWave 0.65s ease-out forwards;
 }
@@ -429,6 +444,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .animate-page-enter,
   .animate-emoji-wave,
   .animate-emoji-tilt,
   .animate-emoji-pop,

@@ -3,29 +3,18 @@ import { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import EmailLink from "@/components/EmailLink";
+import { BackButton } from "@/components/CaseStudyLayout";
 
 const PRODUCT_PROJECTS = [
   {
     id: "will",
     title: "Will: Blue-Collar Service Marketplace",
     category: "Mobile Apps",
-    tag: "Mobile App · 2024",
+    tag: "Android App · 2024",
     summary:
       "Designing a low-friction service booking platform connecting India's busiest urban households with daily-wage skilled trades through dual OTP verification and voice guidance.",
     image: "/images/will-thumbnail-1.jpg",
     href: "/will",
-    cta: "Read Case Study ↗",
-    type: "case-study",
-  },
-  {
-    id: "mih",
-    title: "MiH Interiors: Studio Website Built to Convert",
-    category: "B2B & SaaS",
-    tag: "UX & Conversion · 2024",
-    summary:
-      "Replacing high-friction inquiry forms with an interactive, value-first estimation engine that delivers transparent pricing and qualified leads for a luxury studio.",
-    image: "/images/mih-interiors.png",
-    href: "/mih",
     cta: "Read Case Study ↗",
     type: "case-study",
   },
@@ -44,24 +33,9 @@ const PRODUCT_PROJECTS = [
       "Fundbridge bridges early-stage venture capital firms with startup founders through an organized submission pipeline, live cap table modeling, and streamlined due diligence workflows.",
     tools: ["Figma", "Design Systems", "Prototyping"],
   },
-  {
-    id: "rkade",
-    title: "Rkade: Campus Gaming & Events Platform",
-    category: "Design Systems",
-    tag: "Design Systems · 2023",
-    summary:
-      "A campus platform and modular design system where students discover and participate in hackathons, gaming tournaments, fests, and student communities.",
-    image: "/images/rkade-thumbnail.png",
-    href: null,
-    cta: "View Preview ↗",
-    type: "modal",
-    brief:
-      "An end-to-end design system and mobile interface for collegiate event organizers, enabling tournament bracket generation, ticketing, and live campus leaderboards.",
-    tools: ["Figma", "UI Systems", "Mobile Design"],
-  },
 ];
 
-const FILTERS = ["All", "Mobile Apps", "B2B & SaaS", "Design Systems"];
+const FILTERS = ["All", "Mobile Apps", "B2B & SaaS"];
 
 export default function WorkPage() {
   const [activeFilter, setActiveFilter] = useState("All");
@@ -89,21 +63,7 @@ export default function WorkPage() {
       <div className="max-w-[590px] mx-auto px-5 sm:px-6 pt-10 pb-20">
         {/* Top Bar: matches /studio 1:1 */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-9">
-          <Link className="btn-secondary-pill" href="/">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="m15 18-6-6 6-6" />
-            </svg>
-            <span>All work</span>
-          </Link>
+          <BackButton href="/" label="Back to home" />
 
           <a
             href="/resume.pdf"

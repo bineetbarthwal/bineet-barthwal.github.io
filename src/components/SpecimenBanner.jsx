@@ -221,7 +221,7 @@ export default function SpecimenBanner() {
     let lastDrawTime = 0;
     let rafId = null;
 
-    const getPlaneBaseY = () => (logicalH < 56 ? 13 : 14);
+    const getPlaneBaseY = () => (logicalH > 56 ? 18 : 14);
 
     const contrails = [];
     const exhaustPuffs = [];
@@ -231,7 +231,7 @@ export default function SpecimenBanner() {
     const resize = () => {
       const rect = container.getBoundingClientRect();
       logicalW = Math.max(120, Math.round(rect.width / 2));
-      logicalH = window.innerWidth < 640 ? 54 : 56;
+      logicalH = window.innerWidth < 640 ? 66 : 56;
       canvas.width = logicalW;
       canvas.height = logicalH;
       ctx.imageSmoothingEnabled = false;
@@ -748,7 +748,7 @@ export default function SpecimenBanner() {
       ref={containerRef}
       role="img"
       aria-label="Pixel-art red biplane towing alternating Hi I am Bineet and Available for work banners across a cumulus cloud sky"
-      className="-mx-5 w-[calc(100%+2.5rem)] h-[108px] sm:mx-0 sm:w-full sm:h-[114px] rounded-none bg-[#5CA4E6] overflow-hidden relative select-none"
+      className="-mx-5 w-[calc(100%+2.5rem)] h-[132px] sm:mx-0 sm:w-full sm:h-[114px] rounded-none bg-[#5CA4E6] overflow-hidden relative select-none"
     >
       <canvas
         ref={canvasRef}

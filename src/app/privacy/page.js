@@ -1,5 +1,6 @@
 import Link from "next/link";
 import EmailLink from "@/components/EmailLink";
+import { BackButton } from "@/components/CaseStudyLayout";
 
 export const metadata = {
   title: "Privacy Policy",
@@ -14,12 +15,7 @@ export default function PrivacyPolicy() {
       <div className="max-w-[590px] mx-auto px-5 sm:px-6 pt-10 pb-24">
         {/* Back button */}
         <div className="mb-9">
-          <Link href="/" className="btn-secondary-pill">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m15 18-6-6 6-6" />
-            </svg>
-            <span>Back to home</span>
-          </Link>
+          <BackButton href="/" label="Back to home" />
         </div>
 
         <h1
@@ -85,12 +81,7 @@ export default function PrivacyPolicy() {
         </div>
 
         <div className="mt-16 pt-8 border-t border-zinc-200">
-          <Link href="/" className="btn-secondary-pill">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m15 18-6-6 6-6" />
-            </svg>
-            <span>Back to home</span>
-          </Link>
+          <BackButton href="/" label="Back to home" />
         </div>
       </div>
     </main>

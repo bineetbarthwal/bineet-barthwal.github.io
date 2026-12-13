@@ -30,8 +30,8 @@ const FOLDERS = [
           "left-[7.89%] top-[7.07%] w-[38.55%] h-[82.97%] z-[1] rotate-[-9.96deg] [@media(hover:hover)]:group-hover:translate-x-[-7px] [@media(hover:hover)]:group-hover:translate-y-[-14px] [@media(hover:hover)]:group-hover:rotate-[-15.9deg]",
       },
       {
-        src: "/images/mih-interiors.png",
-        alt: "MiH Interiors conversion web architecture",
+        src: "/images/decision-5.png",
+        alt: "WILL proximity auto-match worker assignment screen",
         className:
           "left-[67.42%] top-[5.26%] w-[38.55%] h-[63.97%] z-[2] rotate-[25.88deg] [@media(hover:hover)]:group-hover:translate-x-[4px] [@media(hover:hover)]:group-hover:translate-y-[-11px] [@media(hover:hover)]:group-hover:rotate-[32.3deg]",
       },
@@ -80,13 +80,13 @@ const FOLDERS = [
 
 export default function WorkFolders() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-9 sm:gap-14 justify-items-center py-2">
+    <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-2 sm:gap-14 justify-items-center py-2">
       {FOLDERS.map((folder) => (
         <Link
           key={folder.id}
           href={folder.href}
           aria-label={`${folder.line1} ${folder.line2}`}
-          className="group relative block w-[216px] sm:w-[224px] aspect-[262/247] select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF] rounded-[20px] active:scale-[0.985] transition-transform duration-200"
+          className="group relative block w-full max-w-[262px] sm:w-[224px] aspect-[262/247] select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF] rounded-[20px] active:scale-[0.985] transition-transform duration-200"
         >
           {/* Layer 1: Back plate + ambient shadow */}
           <svg
@@ -193,8 +193,14 @@ export default function WorkFolders() {
           </svg>
 
           {/* Layer 5: Label & Arrow */}
-          <div className="absolute left-[13%] right-[12.5%] bottom-[11%] z-20 flex items-end justify-between pointer-events-none">
-            <span className="text-[14px] sm:text-[15px] leading-[1.16] font-normal tracking-[-0.01em] text-white uppercase">
+          <div className="absolute left-3.5 right-3.5 bottom-3.5 sm:left-[13%] sm:right-[12.5%] sm:bottom-[11%] z-20 flex items-end justify-between pointer-events-none">
+            <span
+              className={`text-[11.5px] leading-[1.15] font-semibold tracking-[0.02em] sm:text-[15px] sm:leading-[1.16] sm:font-normal sm:tracking-[-0.01em] text-white uppercase${
+                folder.id === "brand"
+                  ? " [text-shadow:0_1px_2px_rgba(0,0,0,0.14)] sm:[text-shadow:none]"
+                  : ""
+              }`}
+            >
               {folder.line1}
               <br />
               {folder.line2}
@@ -208,7 +214,7 @@ export default function WorkFolders() {
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
-              className="w-4 h-4 mb-0.5 text-white shrink-0 transition-transform duration-300 ease-out [@media(hover:hover)]:group-hover:translate-x-1"
+              className="w-3.5 h-3.5 sm:w-4 sm:h-4 mb-0.5 text-white shrink-0 transition-transform duration-300 ease-out [@media(hover:hover)]:group-hover:translate-x-1"
             >
               <path d="M5 12h14" />
               <path d="m13 6 6 6-6 6" />

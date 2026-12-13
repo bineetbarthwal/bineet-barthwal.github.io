@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import EmailLink from "@/components/EmailLink";
+import { BackButton } from "@/components/CaseStudyLayout";
 
 // ─── GALLERY DATA ─────────────────────────────────────────────────────────────
 // 11 projects. Bento rhythm: ISBACON(full) → SANDBOX+IEDC(half) →
@@ -900,21 +901,7 @@ export default function BrandBentoPage() {
       <div className="max-w-[590px] mx-auto px-5 sm:px-6 pt-10">
         {/* Top Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-9">
-          <Link className="btn-secondary-pill" href="/">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="m15 18-6-6 6-6" />
-            </svg>
-            <span>All work</span>
-          </Link>
+          <BackButton href="/" label="Back to home" />
 
           <a
             href="/resume.pdf"

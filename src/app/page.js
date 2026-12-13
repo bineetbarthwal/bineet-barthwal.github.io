@@ -4,6 +4,33 @@ import Link from "next/link";
 import WorkFolders from "@/components/WorkFolders";
 import SpecimenBanner from "@/components/SpecimenBanner";
 
+const EXPERIENCE_ITEMS = [
+  {
+    role: "Graphic & UX Designer",
+    company: "CU-TBI",
+    period: "2025 – ",
+    isCurrent: true,
+    description:
+      "Designing incubator workflows, startup web interfaces, and 40+ asset brand identity systems for national summits.",
+  },
+  {
+    role: "Graphic & UI/UX Designer",
+    company: "Tree Multisoft Services",
+    period: "2024 – 2025",
+    isCurrent: false,
+    description:
+      "Designed B2B web dashboards, conversion landing pages, and brand collateral from wireframe to handoff.",
+  },
+  {
+    role: "Graphic Designer",
+    company: "Kanishk Hospital",
+    period: "2023 – 2024",
+    isCurrent: false,
+    description:
+      "Designed print and digital brand collateral, patient-facing communications, ad creatives, and institutional event media.",
+  },
+];
+
 /* ─── Main Homepage ─── */
 export default function Home() {
   const [copiedSource, setCopiedSource] = useState(null); // 'hero' | 'card' | 'footer' | null
@@ -18,16 +45,35 @@ export default function Home() {
     };
   }, []);
 
+  const showCopyFeedback = (source) => {
+    setCopiedSource(source);
+    setShowToast(true);
+    if (sourceTimerRef.current) clearTimeout(sourceTimerRef.current);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    sourceTimerRef.current = setTimeout(() => setCopiedSource(null), 2000);
+    toastTimerRef.current = setTimeout(() => setShowToast(false), 2500);
+  };
+
   const handleCopyEmail = (source) => {
     const email = ["hello", "bineet.in"].join("@");
-    navigator.clipboard.writeText(email).then(() => {
-      setCopiedSource(source);
-      setShowToast(true);
-      if (sourceTimerRef.current) clearTimeout(sourceTimerRef.current);
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-      sourceTimerRef.current = setTimeout(() => setCopiedSource(null), 2000);
-      toastTimerRef.current = setTimeout(() => setShowToast(false), 2500);
-    });
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(email)
+        .then(() => showCopyFeedback(source))
+        .catch(() => {});
+    }
+  };
+
+  const handleHeroContactClick = () => {
+    const email = ["hello", "bineet.in"].join("@");
+    handleCopyEmail("hero");
+
+    const isMobileOrCoarse =
+      window.matchMedia("(max-width: 639px)").matches ||
+      window.matchMedia("(pointer: coarse)").matches;
+    if (isMobileOrCoarse) {
+      window.location.href = `mailto:${email}`;
+    }
   };
 
   return (
@@ -43,7 +89,7 @@ export default function Home() {
           <SpecimenBanner />
 
           {/* Role (Clean sans-serif, subtle grey) */}
-          <div className="text-[14px] text-[#6E6E77] leading-[1.45] mt-7 sm:mt-8 mb-2 sm:mb-3 font-normal">
+          <div className="text-[14px] text-[#6E6E77] leading-[1.45] mt-9 sm:mt-8 mb-2 sm:mb-3 font-normal">
             <p>Product &amp; Brand Designer</p>
           </div>
 
@@ -64,7 +110,7 @@ export default function Home() {
           <div className="mt-6 mb-2 flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={() => handleCopyEmail("hero")}
+              onClick={handleHeroContactClick}
               className="group btn-primary-pill"
             >
               {copiedSource === "hero" ? (
@@ -101,7 +147,7 @@ export default function Home() {
       {/* ═══════════════════════════════════════════ */}
       {/* SELECTED WORK                               */}
       {/* ═══════════════════════════════════════════ */}
-      <section id="product-work" className="relative z-10 w-full mt-14 sm:mt-16">
+      <section id="product-work" className="relative z-10 w-full mt-[72px] sm:mt-16">
         <div id="projects" className="absolute -top-16" />
         <div className="max-w-[590px] mx-auto w-full px-5 sm:px-6">
           <h2 className="font-mono text-xs text-zinc-500 tracking-tight mb-6">
@@ -174,26 +220,26 @@ export default function Home() {
 
             {/* Right Column */}
             <div className="contents sm:flex sm:flex-col sm:gap-10">
-              {/* Card 2: MiH Interiors (1:1 Full-Bleed Frame) */}
-              <Link href="/mih" className="group block order-2 sm:order-none rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40">
+              {/* Card 2: AI Fest (1:1 Full-Bleed Frame) */}
+              <Link href="/studio" className="group block order-2 sm:order-none rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40">
                 <div className="aspect-[4/3] sm:aspect-square w-full rounded-2xl overflow-hidden bg-zinc-100 ring-1 ring-black/[0.06]">
                   <img
-                    src="/images/mih-interiors.png"
-                    alt="MiH Interiors: conversion-focused website"
+                    src="/designs/aifest.jpg"
+                    alt="AI Fest 2026: National AI Student Summit"
                     draggable={false}
                     loading="lazy"
                     className="w-full h-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                   />
                 </div>
                 <h3 className="mt-3.5 text-[15px] leading-[1.4] text-[#111111]">
-                  <span className="font-semibold text-[#111111] group-hover:text-[#0268BF] transition-colors">MiH Interiors</span>
+                  <span className="font-semibold text-[#111111] group-hover:text-[#0268BF] transition-colors">AI Fest</span>
                   <span className="font-normal text-[#27272A]">
                     {" "}
-                    – Guided quote-estimation flow for an interior studio
+                    – National AI summit identity, stage visuals, and launch campaign
                   </span>
                 </h3>
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {["UX", "Conversion UI", "Web"].map((tag) => (
+                  {["Event Systems", "Brand"].map((tag) => (
                     <span
                       key={tag}
                       className="text-[10px] font-medium uppercase tracking-wider text-zinc-500 bg-zinc-50 border border-zinc-200/80 px-2.5 py-0.5 rounded-full"
@@ -267,48 +313,36 @@ export default function Home() {
             Experience
           </h2>
 
-          <div className="divide-y divide-zinc-200/70">
-            <div className="pb-4">
-              <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                <h3 className="text-sm font-semibold text-[#111111]">
-                  Graphic &amp; UX Designer · CU-TBI
-                </h3>
-                <span className="text-xs text-zinc-400 tabular-nums shrink-0">
-                  2025 – Present
-                </span>
+          <div className="divide-y divide-zinc-200/80 sm:divide-zinc-200/70">
+            {EXPERIENCE_ITEMS.map((item) => (
+              <div
+                key={item.company}
+                className="py-5 first:pt-0 last:pb-0 sm:py-4 sm:first:pt-0 sm:last:pb-0"
+              >
+                <div className="sm:flex sm:items-baseline sm:justify-between sm:gap-4">
+                  <h3 className="flex flex-col sm:block text-[15.5px] sm:text-sm font-semibold tracking-[-0.01em] sm:tracking-normal text-[#111111] leading-snug sm:leading-5">
+                    <span>{item.role}</span>
+                    <span className="hidden sm:inline"> · {item.company}</span>
+                  </h3>
+                  <div className="mt-1 sm:mt-0 flex items-baseline justify-between gap-3 shrink-0">
+                    <span className="sm:hidden text-[13.5px] font-medium text-zinc-600">
+                      {item.company}
+                    </span>
+                    <span className="font-mono sm:font-sans text-[12px] sm:text-xs text-zinc-400 tabular-nums shrink-0">
+                      {item.period}
+                      {item.isCurrent && (
+                        <span className="text-[#0268BF] sm:text-zinc-400 font-medium sm:font-normal">
+                          Present
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                </div>
+                <p className="mt-2.5 sm:mt-1 text-[14px] sm:text-sm leading-[1.6] sm:leading-5 text-zinc-500">
+                  {item.description}
+                </p>
               </div>
-              <p className="text-sm text-zinc-500 mt-1">
-                Designing incubator workflows, startup web interfaces, and 40+ asset brand identity systems for national summits.
-              </p>
-            </div>
-
-            <div className="py-4">
-              <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                <h3 className="text-sm font-semibold text-[#111111]">
-                  Graphics &amp; UI/UX Designer · Tree Multisoft Services
-                </h3>
-                <span className="text-xs text-zinc-400 tabular-nums shrink-0">
-                  2024 – 2025
-                </span>
-              </div>
-              <p className="text-sm text-zinc-500 mt-1">
-                Designed B2B web dashboards, conversion landing pages, and brand collateral from wireframe to handoff.
-              </p>
-            </div>
-
-            <div className="pt-4">
-              <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                <h3 className="text-sm font-semibold text-[#111111]">
-                  Graphic Designer · Kanishk Hospital
-                </h3>
-                <span className="text-xs text-zinc-400 tabular-nums shrink-0">
-                  2023 – 2024
-                </span>
-              </div>
-              <p className="text-sm text-zinc-500 mt-1">
-                Designed print and digital brand collateral, patient-facing communications, ad creatives, and institutional event media.
-              </p>
-            </div>
+            ))}
           </div>
         </div>
       </section>

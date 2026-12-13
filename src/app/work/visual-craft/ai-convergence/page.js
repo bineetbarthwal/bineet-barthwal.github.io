@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { BackButton } from "@/components/CaseStudyLayout";
 
 export default function AIConvergencePage() {
   const images = [
@@ -12,17 +12,7 @@ export default function AIConvergencePage() {
       {/* Navigation */}
       <nav className="fixed top-8 left-0 right-0 z-50 w-full px-5 md:px-12">
         <div className="w-full max-w-6xl mx-auto">
-          <Link
-            href="/work/visual-craft"
-            className="inline-flex items-center gap-3 text-gray-600 hover:text-[#0268BF] transition-colors group w-fit rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40"
-          >
-            <span className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 border border-gray-200/80 group-hover:border-[#0268BF] group-hover:bg-[#0268BF]/[0.05] transition-colors">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M19 12H5M12 19l-7-7 7-7"/>
-              </svg>
-            </span>
-            <span className="font-medium text-sm md:text-base">Back to Visual Craft</span>
-          </Link>
+          <BackButton href="/work/visual-craft" label="Back to Visual Craft" />
         </div>
       </nav>
 

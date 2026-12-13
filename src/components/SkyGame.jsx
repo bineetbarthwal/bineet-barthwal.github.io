@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
+import { BackButton } from "@/components/CaseStudyLayout";
 import {
   SKY_COLOR,
   PLANE_W,
@@ -699,12 +700,7 @@ export default function SkyGame() {
       <div className="w-full max-w-[590px] mx-auto">
         {/* Top HUD Bar */}
         <div className="mb-3 flex items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="text-[13px] font-medium text-zinc-700 hover:text-[#0268BF] transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40"
-          >
-            ← Back to home
-          </Link>
+          <BackButton href="/" label="Back to home" />
 
           <div className="flex items-center gap-3 sm:gap-4 font-mono text-xs tracking-tight tabular-nums">
             {showHudCelebration && (
