@@ -114,7 +114,7 @@ export default function Home() {
               className="group btn-primary-pill"
             >
               {copiedSource === "hero" ? (
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" className="text-[#22C55E]">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" className="text-white">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
               ) : (
@@ -123,7 +123,7 @@ export default function Home() {
                   <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                 </svg>
               )}
-              <span>{copiedSource === "hero" ? "Email copied ✓" : "Get in touch"}</span>
+              <span>{copiedSource === "hero" ? "Email copied" : "Get in touch"}</span>
             </button>
 
             <a
