@@ -52,6 +52,7 @@ export function CaseStudyTopBar({
   backHref = "/",
   backLabel = "Back to home",
   category,
+  rightSlot = null,
   className = "",
 }) {
   return (
@@ -61,11 +62,13 @@ export function CaseStudyTopBar({
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <BackButton href={backHref} label={backLabel} />
 
-        {category && (
-          <span className="font-mono text-[11px] tracking-[0.08em] uppercase text-zinc-400">
-            {category}
-          </span>
-        )}
+        {rightSlot
+          ? rightSlot
+          : category && (
+              <span className="font-mono text-[11px] tracking-[0.08em] uppercase text-zinc-400">
+                {category}
+              </span>
+            )}
       </div>
     </header>
   );
@@ -75,6 +78,7 @@ export function CaseStudyTopBar({
  * Editorial case study hero with display title, thesis paragraph, and 4-column metadata strip.
  */
 export function CaseStudyHero({
+  eyebrow,
   title,
   titleAccent,
   lead,
@@ -86,6 +90,12 @@ export function CaseStudyHero({
     <section
       className={`max-w-[590px] mx-auto w-full px-5 sm:px-6 mt-10 sm:mt-12 ${className}`}
     >
+      {eyebrow && (
+        <p className="font-mono text-[11px] tracking-[0.08em] uppercase text-[#0268BF] mb-2">
+          {eyebrow}
+        </p>
+      )}
+
       <h1
         style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
         className="font-display font-extrabold text-[34px] leading-[1.06] sm:text-[46px] sm:leading-[1.03] tracking-tight text-[#111111]"

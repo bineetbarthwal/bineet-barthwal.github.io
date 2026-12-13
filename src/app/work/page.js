@@ -1,85 +1,433 @@
 "use client";
-import { useState, useCallback, useEffect } from "react";
-import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import EmailLink from "@/components/EmailLink";
-import { BackButton } from "@/components/CaseStudyLayout";
 
-const PRODUCT_PROJECTS = [
+import { useState } from "react";
+import Link from "next/link";
+import { AnimatePresence } from "framer-motion";
+import {
+  CaseStudyShell,
+  CaseStudyTopBar,
+  CaseStudyHero,
+  CaseStudyNextProject,
+} from "@/components/CaseStudyLayout";
+import ShowcaseModal from "@/components/ShowcaseModal";
+
+const SECONDARY_BUTTON_CLASS =
+  "group inline-flex items-center justify-center gap-1.5 rounded-[10px] px-3 py-1.5 text-[13px] font-medium border border-zinc-200 bg-white text-[#111111] shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-[#0268BF] hover:text-[#0268BF] hover:bg-[#0268BF]/[0.04] transition-all duration-200 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF] focus-visible:ring-offset-2";
+
+const FUNDBRIDGE_PROJECT = {
+  id: "fundbridge",
+  title: "Fundbridge",
+  subtitle: "Unified dealflow, cap table modeling, and investor diligence workflows",
+  category: "B2B & SaaS",
+  summary: "Founder and VC diligence workflow platform",
+  tags: ["B2B SaaS", "Web App"],
+  thumbnail: "/images/fundbridge-thumbnail-1.png",
+  src: "/images/fundbridge-thumbnail-1.png",
+  thumbnailAlt: "Fundbridge: Founder and VC Diligence Platform",
+  orderClass: "order-2 sm:order-none",
+  aspectClass: "aspect-[4/3] sm:aspect-square",
+  imagePosClass: "object-right",
+  brief:
+    "Fundbridge bridges early-stage venture capital firms with startup founders through a structured pitch submission pipeline, evaluation matrices, and streamlined due diligence workflows.",
+  tools: ["Figma", "Design Systems", "Prototyping"],
+  slides: ["/images/fundbridge-thumbnail-1.png"],
+};
+
+const PRODUCT_SLOTS = [
   {
     id: "will",
-    title: "Will: Blue-Collar Service Marketplace",
-    category: "Mobile Apps",
-    tag: "Android App · 2024",
-    summary:
-      "Designing a low-friction service booking platform connecting India's busiest urban households with daily-wage skilled trades through dual OTP verification and voice guidance.",
-    image: "/images/will-thumbnail-1.jpg",
+    kind: "link",
     href: "/will",
-    cta: "Read Case Study ↗",
-    type: "case-study",
+    title: "Will",
+    summary: "Service booking app bridging urban homes and skilled workers",
+    tags: ["Product", "Mobile App"],
+    thumbnail: "/images/will-thumbnail-1.jpg",
+    thumbnailAlt: "Will: Service marketplace mobile app",
+    orderClass: "order-1 sm:order-none",
+    aspectClass: "aspect-[4/3]",
+    imagePosClass: "object-center",
   },
   {
-    id: "fundbridge",
-    title: "Fundbridge: Founder & VC Diligence Platform",
-    category: "B2B & SaaS",
-    tag: "B2B & SaaS · 2024",
-    summary:
-      "A unified dealflow and investor relationship platform designed to streamline startup pitch submissions, evaluation matrices, and diligence workflows.",
-    image: "/images/fundbridge-thumbnail-1.png",
-    href: null,
-    cta: "View Preview ↗",
-    type: "modal",
-    brief:
-      "Fundbridge bridges early-stage venture capital firms with startup founders through an organized submission pipeline, live cap table modeling, and streamlined due diligence workflows.",
-    tools: ["Figma", "Design Systems", "Prototyping"],
+    ...FUNDBRIDGE_PROJECT,
+    kind: "modal",
+  },
+  {
+    id: "coming-soon-1",
+    kind: "placeholder",
+    number: "03 · CASE STUDY",
+    title: "Product breakdown",
+    summary: "Documenting architecture & product decisions",
+    tags: ["In Progress", "Stay Tuned"],
+    orderClass: "order-3 sm:order-none",
+    aspectClass: "aspect-[4/3] sm:aspect-square",
+  },
+  {
+    id: "coming-soon-2",
+    kind: "placeholder",
+    number: "04 · CASE STUDY",
+    title: "UX system",
+    summary: "Formatting visuals, workflows & metrics",
+    tags: ["Upcoming", "Stay Tuned"],
+    orderClass: "order-4 sm:order-none",
+    aspectClass: "aspect-[4/3]",
+    hasFloatingPlanes: true,
   },
 ];
 
-const FILTERS = ["All", "Mobile Apps", "B2B & SaaS"];
+const FLOATING_PLANE_CONFIGS = [
+  {
+    id: "parcel-plane",
+    wrapperClass:
+      "-top-3.5 right-3 sm:right-4 w-[104px] h-[35px] sm:w-[114px] sm:h-[38px] -rotate-[6deg] plane-float drop-shadow-[0_4px_7px_rgba(17,17,17,0.08)]",
+  },
+];
 
-export default function WorkPage() {
-  const [activeFilter, setActiveFilter] = useState("All");
-  const [modalItem, setModalItem] = useState(null);
+const PIXEL_CLOUD_CONFIGS = [
+  {
+    id: "cloud-top-left",
+    wrapperClass: "top-3.5 left-4 w-[38px] h-[16px] cloud-drift-slow opacity-95",
+  },
+  {
+    id: "cloud-mid-right",
+    wrapperClass: "top-10 right-3 w-[28px] h-[12px] cloud-drift-alt opacity-85",
+  },
+  {
+    id: "cloud-bottom-left",
+    wrapperClass: "bottom-3 left-4 w-[34px] h-[14px] cloud-drift-alt opacity-90",
+  },
+];
 
-  const filteredProjects =
-    activeFilter === "All"
-      ? PRODUCT_PROJECTS
-      : PRODUCT_PROJECTS.filter((p) => p.category === activeFilter);
+function PixelCloud({ className = "" }) {
+  return (
+    <svg
+      shapeRendering="crispEdges"
+      viewBox="0 0 22 10"
+      aria-hidden="true"
+      className={className}
+    >
+      {/* Delicate sky-tint rim & shadow so white puffs stay crisp on #FAFAFA */}
+      <rect x="7" y="1" width="6" height="1" fill="#E4EDF9" />
+      <rect x="4" y="2" width="3" height="1" fill="#E4EDF9" />
+      <rect x="13" y="2" width="3" height="1" fill="#E4EDF9" />
+      <rect x="2" y="4" width="2" height="1" fill="#E4EDF9" />
+      <rect x="16" y="4" width="3" height="1" fill="#E4EDF9" />
 
-  const closeModal = useCallback(() => setModalItem(null), []);
+      {/* Crisp white cumulus body */}
+      <rect x="7" y="2" width="6" height="6" fill="#FFFFFF" />
+      <rect x="4" y="3" width="12" height="5" fill="#FFFFFF" />
+      <rect x="2" y="5" width="17" height="3" fill="#FFFFFF" />
+      <rect x="1" y="6" width="19" height="2" fill="#FFFFFF" />
 
-  useEffect(() => {
-    if (!modalItem) return;
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") closeModal();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [modalItem, closeModal]);
+      {/* Flat soft sky underside */}
+      <rect x="2" y="8" width="18" height="1" fill="#DBEAFE" />
+      <rect x="1" y="7" width="1" height="1" fill="#E2EEFC" />
+      <rect x="19" y="7" width="1" height="1" fill="#E2EEFC" />
+      <rect x="4" y="9" width="14" height="1" fill="#CBDDF5" />
+    </svg>
+  );
+}
+
+function PixelBiplane({ className = "" }) {
+  return (
+    <svg
+      shapeRendering="crispEdges"
+      viewBox="0 0 54 18"
+      aria-hidden="true"
+      className={`overflow-visible ${className}`}
+    >
+      <g className="plane-idle">
+        {/* Delicate tow cord connecting tail to parcel box */}
+        <rect x="27" y="9" width="2" height="1" fill="#64748B" />
+        <rect x="24" y="10" width="3" height="1" fill="#94A3B8" />
+        <rect x="20" y="10" width="4" height="1" fill="#94A3B8" />
+        <rect x="17" y="11" width="3" height="1" fill="#CBD5E1" />
+
+        {/* Obvious 3D cardboard shipping box (top lid, front face, darker side, cream tape) */}
+        <g>
+          {/* Top back edge outline */}
+          <rect x="7" y="6" width="9" height="1" fill="#6E3F19" />
+
+          {/* Top kraft lid (angled) + packing tape */}
+          <rect x="6" y="7" width="1" height="1" fill="#6E3F19" />
+          <rect x="7" y="7" width="3" height="1" fill="#F6CF8C" />
+          <rect x="10" y="7" width="2" height="1" fill="#FFF8EB" />
+          <rect x="12" y="7" width="3" height="1" fill="#F6CF8C" />
+          <rect x="15" y="7" width="2" height="1" fill="#6E3F19" />
+
+          <rect x="5" y="8" width="1" height="1" fill="#6E3F19" />
+          <rect x="6" y="8" width="3" height="1" fill="#F6CF8C" />
+          <rect x="9" y="8" width="2" height="1" fill="#FFF8EB" />
+          <rect x="11" y="8" width="3" height="1" fill="#F6CF8C" />
+          <rect x="14" y="8" width="1" height="1" fill="#D99846" />
+          <rect x="15" y="8" width="1" height="1" fill="#C78130" />
+          <rect x="16" y="8" width="1" height="1" fill="#6E3F19" />
+
+          {/* Lid crease seam with tape crossing front edge */}
+          <rect x="5" y="9" width="1" height="1" fill="#6E3F19" />
+          <rect x="6" y="9" width="3" height="1" fill="#A66524" />
+          <rect x="9" y="9" width="2" height="1" fill="#F3E1BF" />
+          <rect x="11" y="9" width="3" height="1" fill="#A66524" />
+          <rect x="14" y="9" width="1" height="1" fill="#8F521E" />
+          <rect x="15" y="9" width="1" height="1" fill="#B87328" />
+          <rect x="16" y="9" width="1" height="1" fill="#6E3F19" />
+
+          {/* Main cardboard front & shadowed right side */}
+          <rect x="5" y="10" width="1" height="5" fill="#6E3F19" />
+          <rect x="6" y="10" width="1" height="4" fill="#EDB668" />
+          <rect x="7" y="10" width="2" height="4" fill="#E2A24F" />
+          <rect x="9" y="10" width="2" height="3" fill="#FFF8EB" />
+          <rect x="11" y="10" width="3" height="4" fill="#E2A24F" />
+          <rect x="14" y="10" width="1" height="5" fill="#8F521E" />
+          <rect x="15" y="10" width="1" height="4" fill="#B87328" />
+          <rect x="16" y="10" width="1" height="5" fill="#6E3F19" />
+
+          {/* Subtle shipping label & flap line */}
+          <rect x="9" y="13" width="2" height="1" fill="#EAD5B0" />
+          <rect x="6" y="14" width="8" height="1" fill="#D18F3E" />
+          <rect x="11" y="12" width="2" height="2" fill="#FFF8EB" />
+
+          {/* Bottom perspective outline */}
+          <rect x="5" y="15" width="11" height="1" fill="#6E3F19" />
+          <rect x="15" y="14" width="1" height="1" fill="#6E3F19" />
+        </g>
+
+        {/* Pixel red biplane shifted right by 18px */}
+        <g transform="translate(18 1)">
+          {/* Top wing outline & highlight */}
+          <rect x="19" y="2" width="9" height="1" fill="#8C1D18" />
+          <rect x="18" y="3" width="1" height="1" fill="#8C1D18" />
+          <rect x="19" y="3" width="1" height="1" fill="#F47158" />
+          <rect x="20" y="3" width="1" height="1" fill="#FFFFFF" />
+          <rect x="21" y="3" width="6" height="1" fill="#F47158" />
+          <rect x="27" y="3" width="1" height="1" fill="#E03E2D" />
+          <rect x="28" y="3" width="1" height="1" fill="#8C1D18" />
+
+          {/* Upper wing underside & stripe */}
+          <rect x="18" y="4" width="1" height="1" fill="#8C1D18" />
+          <rect x="19" y="4" width="1" height="1" fill="#E03E2D" />
+          <rect x="20" y="4" width="1" height="1" fill="#FFFFFF" />
+          <rect x="21" y="4" width="7" height="1" fill="#E03E2D" />
+          <rect x="28" y="4" width="1" height="1" fill="#8C1D18" />
+
+          {/* Tail top & wing struts */}
+          <rect x="10" y="5" width="3" height="1" fill="#8C1D18" />
+          <rect x="20" y="5" width="1" height="1" fill="#1E293B" />
+          <rect x="25" y="5" width="1" height="1" fill="#1E293B" />
+
+          {/* Cockpit, struts, and upper nose outline */}
+          <rect x="10" y="6" width="1" height="1" fill="#8C1D18" />
+          <rect x="11" y="6" width="2" height="1" fill="#E03E2D" />
+          <rect x="13" y="6" width="1" height="1" fill="#8C1D18" />
+          <rect x="19" y="6" width="1" height="1" fill="#8C1D18" />
+          <rect x="20" y="6" width="1" height="1" fill="#1E293B" />
+          <rect x="21" y="6" width="2" height="1" fill="#BCE0FD" />
+          <rect x="23" y="6" width="2" height="1" fill="#1E293B" />
+          <rect x="25" y="6" width="1" height="1" fill="#8C1D18" />
+          <rect x="28" y="6" width="4" height="1" fill="#8C1D18" />
+
+          {/* Fuselage spine & nose highlight */}
+          <rect x="11" y="7" width="1" height="1" fill="#8C1D18" />
+          <rect x="12" y="7" width="2" height="1" fill="#E03E2D" />
+          <rect x="14" y="7" width="5" height="1" fill="#8C1D18" />
+          <rect x="19" y="7" width="7" height="1" fill="#E03E2D" />
+          <rect x="26" y="7" width="4" height="1" fill="#F47158" />
+          <rect x="30" y="7" width="1" height="1" fill="#E03E2D" />
+          <rect x="31" y="7" width="1" height="1" fill="#8C1D18" />
+          <rect x="32" y="7" width="1" height="1" fill="#1E293B" />
+
+          {/* Main fuselage & spinner hub */}
+          <rect x="11" y="8" width="1" height="1" fill="#8C1D18" />
+          <rect x="12" y="8" width="19" height="1" fill="#E03E2D" />
+          <rect x="31" y="8" width="2" height="1" fill="#1E293B" />
+
+          {/* Fuselage belly outline */}
+          <rect x="12" y="9" width="20" height="1" fill="#8C1D18" />
+          <rect x="32" y="9" width="1" height="1" fill="#1E293B" />
+
+          {/* Lower wing with white stripe */}
+          <rect x="19" y="10" width="1" height="1" fill="#8C1D18" />
+          <rect x="20" y="10" width="1" height="1" fill="#E03E2D" />
+          <rect x="21" y="10" width="1" height="1" fill="#FFFFFF" />
+          <rect x="22" y="10" width="6" height="1" fill="#E03E2D" />
+          <rect x="28" y="10" width="1" height="1" fill="#8C1D18" />
+          <rect x="20" y="11" width="8" height="1" fill="#8C1D18" />
+
+          {/* Landing gear struts & wheels */}
+          <rect x="22" y="12" width="1" height="1" fill="#1E293B" />
+          <rect x="26" y="12" width="1" height="1" fill="#1E293B" />
+          <rect x="21" y="13" width="2" height="1" fill="#1E293B" />
+          <rect x="25" y="13" width="2" height="1" fill="#1E293B" />
+
+          {/* Alternating spinning propeller blades at nose */}
+          <g className="plane-prop-a">
+            <rect x="33" y="5" width="1" height="6" fill="#CBD5E1" />
+            <rect x="33" y="6" width="1" height="4" fill="#94A3B8" />
+          </g>
+          <g className="plane-prop-b">
+            <rect x="33" y="6" width="1" height="4" fill="#E2E8F0" />
+            <rect x="33" y="7" width="1" height="2" fill="#94A3B8" />
+          </g>
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+function ProductCard({ slot, onOpenModal }) {
+  const inner = (
+    <>
+      <div
+        className={`${slot.aspectClass} w-full rounded-2xl overflow-hidden bg-zinc-100 ring-1 ring-black/[0.06]`}
+      >
+        <img
+          src={slot.thumbnail}
+          alt={slot.thumbnailAlt}
+          draggable={false}
+          loading="eager"
+          className={`w-full h-full object-cover ${slot.imagePosClass} transition-transform duration-300 ease-out group-hover:scale-[1.02]`}
+        />
+      </div>
+
+      <h2 className="mt-3.5 text-[15px] leading-[1.4] text-[#111111]">
+        <span className="font-semibold text-[#111111] group-hover:text-[#0268BF] transition-colors">
+          {slot.title}
+        </span>
+        <span className="font-sans-custom font-normal text-[#27272A]">
+          {" "}
+          – {slot.summary}
+        </span>
+      </h2>
+
+      <div className="mt-2.5 flex flex-wrap gap-1.5">
+        {slot.tags.map((tag) => (
+          <span
+            key={tag}
+            className="font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-500 bg-zinc-50 border border-zinc-200/80 px-2.5 py-0.5 rounded-full"
+          >
+            {tag}
+          </span>
+        ))}
+      </div>
+    </>
+  );
+
+  if (slot.kind === "link") {
+    return (
+      <Link
+        href={slot.href}
+        className={`group block w-full text-left rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40 ${slot.orderClass}`}
+      >
+        {inner}
+      </Link>
+    );
+  }
 
   return (
-    <main className="min-h-screen bg-white text-[#141417] overflow-x-clip">
-      {/* ── 590px LOCKED CONTAINER ─────────────────────────────────── */}
-      <div className="max-w-[590px] mx-auto px-5 sm:px-6 pt-10 pb-20">
-        {/* Top Bar: matches /studio 1:1 */}
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-9">
-          <BackButton href="/" label="Back to home" />
+    <button
+      type="button"
+      onClick={() => onOpenModal(slot)}
+      aria-label={`Open ${slot.title} preview`}
+      className={`group block w-full text-left rounded-2xl cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40 ${slot.orderClass}`}
+    >
+      {inner}
+    </button>
+  );
+}
 
+function ComingSoonCard({ slot }) {
+  return (
+    <div className={`block w-full text-left select-none ${slot.orderClass}`}>
+      <div className={`${slot.aspectClass} w-full relative`}>
+        <div
+          className="w-full h-full rounded-2xl border border-dashed border-zinc-200 bg-[#FAFAFA] relative overflow-hidden flex flex-col items-center justify-center px-6 text-center"
+          style={{
+            backgroundImage: "radial-gradient(#D4D4D8 1px, transparent 1px)",
+            backgroundSize: "14px 14px",
+          }}
+        >
+          {slot.hasFloatingPlanes &&
+            PIXEL_CLOUD_CONFIGS.map((cloud) => (
+              <div
+                key={cloud.id}
+                aria-hidden="true"
+                className={`absolute z-0 pointer-events-none ${cloud.wrapperClass}`}
+              >
+                <PixelCloud className="w-full h-full block" />
+              </div>
+            ))}
+
+          <span className="relative z-10 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+            {slot.number}
+          </span>
+          <p
+            style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
+            className="relative z-10 mt-2 font-display text-[22px] sm:text-[24px] font-bold tracking-[-0.025em] leading-[1.12] text-[#111111]"
+          >
+            Coming soon<span className="text-[#0268BF]">.</span>
+          </p>
+          <span className="relative z-10 mt-2 font-mono text-[11px] text-zinc-400">
+            Stay tuned
+          </span>
+        </div>
+
+        {slot.hasFloatingPlanes &&
+          FLOATING_PLANE_CONFIGS.map((plane) => (
+            <div
+              key={plane.id}
+              aria-hidden="true"
+              className={`absolute z-10 pointer-events-none ${plane.wrapperClass}`}
+            >
+              <PixelBiplane className="w-full h-full block" />
+            </div>
+          ))}
+      </div>
+
+      <h2 className="mt-3.5 text-[15px] leading-[1.4] text-zinc-500">
+        <span className="font-semibold text-zinc-700">{slot.title}</span>
+        <span className="font-sans-custom font-normal text-zinc-400">
+          {" "}
+          – {slot.summary}
+        </span>
+      </h2>
+
+      <div className="mt-2.5 flex flex-wrap gap-1.5">
+        {slot.tags.map((tag) => (
+          <span
+            key={tag}
+            className="font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-400 bg-zinc-50 border border-zinc-200/70 px-2.5 py-0.5 rounded-full"
+          >
+            {tag}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function WorkPage() {
+  const [activePreview, setActivePreview] = useState(null);
+
+  return (
+    <CaseStudyShell>
+      <CaseStudyTopBar
+        backHref="/"
+        backLabel="Back to home"
+        rightSlot={
           <a
             href="/resume.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-primary-pill"
+            className={SECONDARY_BUTTON_CLASS}
           >
             <svg
-              width="14"
-              height="14"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.2"
+              strokeWidth={1.85}
               strokeLinecap="round"
               strokeLinejoin="round"
+              aria-hidden="true"
+              className="w-3.5 h-3.5 text-zinc-500 group-hover:text-[#0268BF] transition-colors shrink-0"
             >
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <polyline points="14 2 14 8 20 8" />
@@ -88,243 +436,55 @@ export default function WorkPage() {
             </svg>
             <span>Resume</span>
           </a>
+        }
+      />
+
+      <CaseStudyHero
+        eyebrow="PRODUCT & UX DESIGN"
+        title="Product & UX Design"
+        lead="End-to-end product architecture, mobile apps, and B2B SaaS workflows."
+      />
+
+      {/* Staggered 2-Column 4-Box Grid matching /studio and Homepage Selected Work */}
+      <section className="max-w-[590px] mx-auto w-full px-5 sm:px-6 mt-10 sm:mt-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-9 sm:gap-y-10 items-start">
+          {/* Left Column: Small (4:3) -> Big (1:1) */}
+          <div className="contents sm:flex sm:flex-col sm:gap-10">
+            <ProductCard slot={PRODUCT_SLOTS[0]} onOpenModal={setActivePreview} />
+            <ComingSoonCard slot={PRODUCT_SLOTS[2]} />
+          </div>
+
+          {/* Right Column: Big (1:1) -> Small (4:3) */}
+          <div className="contents sm:flex sm:flex-col sm:gap-10">
+            <ProductCard slot={PRODUCT_SLOTS[1]} onOpenModal={setActivePreview} />
+            <ComingSoonCard slot={PRODUCT_SLOTS[3]} />
+          </div>
         </div>
+      </section>
 
-        {/* Page Header */}
-        <h1
-          style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
-          className="font-display font-extrabold text-[28px] sm:text-[36px] text-[#141417] tracking-[-0.03em] leading-[1.08] sm:leading-[1.05] mt-10"
-        >
-          Product &amp; UX Design
-        </h1>
+      {/* Transition into Brand & Visuals */}
+      <CaseStudyNextProject
+        href="/studio"
+        eyebrow="EXPLORE MORE"
+        title="Brand & Visuals"
+        description="Selected identity systems, national summit branding, and print collateral"
+      />
 
-        <p className="font-sans-custom font-normal text-[15px] text-[#52525B] mt-2.5 leading-[1.6]">
-          End-to-end product architecture, design systems, and high-craft interfaces. Select a case study to read the full breakdown.
-        </p>
-
-        {/* Filter Bar */}
-        <div className="flex flex-wrap items-center gap-2 mt-5">
-          {FILTERS.map((tab) => {
-            const active = activeFilter === tab;
-            return (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setActiveFilter(tab)}
-                className={
-                  active
-                    ? "btn-dark-pill !py-1.5 !px-3.5 !min-h-0 !text-[12.5px]"
-                    : "btn-secondary-pill !py-1.5 !px-3.5 !min-h-0 !text-[12.5px]"
-                }
-              >
-                {tab}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Case Study Feed */}
-        <div className="flex flex-col gap-8 mt-8">
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project, idx) => {
-              const cardContent = (
-                <div className="flex flex-col">
-                  {/* Thumbnail Container */}
-                  <div className="w-full aspect-video bg-[#F4F4F6] border border-zinc-200/90 rounded-[4px] overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.04)] relative group">
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      draggable={false}
-                      loading={idx === 0 ? "eager" : "lazy"}
-                      className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.015]"
-                    />
-
-                    {/* Top-Right Hover Pill */}
-                    <div className="absolute top-3.5 right-3.5 z-10">
-                      <span className="inline-flex items-center gap-1 px-3 py-1 bg-white/95 backdrop-blur-xs text-[#141417] text-[11.5px] font-semibold tracking-tight shadow-sm opacity-90 group-hover:opacity-100 transition-opacity">
-                        <span>{project.cta}</span>
-                      </span>
-                    </div>
-
-                    {/* Gradient Vignette on Hover */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                  </div>
-
-                  {/* Editorial Meta Row Below Thumbnail */}
-                  <div className="mt-3.5">
-                    <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-3">
-                      <h2
-                        style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
-                        className="font-display font-bold text-[18px] text-[#141417] group-hover:text-[#0268BF] transition-colors leading-snug"
-                      >
-                        {project.title}
-                      </h2>
-                      <span className="text-[12.5px] font-medium text-[#71717A] shrink-0">
-                        {project.tag}
-                      </span>
-                    </div>
-                    <p className="text-[14px] text-[#52525B] leading-relaxed mt-1">
-                      {project.summary}
-                    </p>
-                  </div>
-                </div>
-              );
-
-              return (
-                <motion.article
-                  key={project.id}
-                  layout
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 12 }}
-                  transition={{ duration: 0.2 }}
-                  className="w-full"
-                >
-                  {project.href ? (
-                    <Link href={project.href} className="block group rounded-[4px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40">
-                      {cardContent}
-                    </Link>
-                  ) : (
-                    <div
-                      onClick={() => setModalItem(project)}
-                      className="block group cursor-pointer rounded-[4px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40"
-                    >
-                      {cardContent}
-                    </div>
-                  )}
-                </motion.article>
-              );
-            })}
-          </AnimatePresence>
-        </div>
-      </div>
-
-      {/* ── PREVIEW MODAL FOR SLIDE / PREVIEW PROJECTS ──────────────── */}
+      {/* Behance-Style Dark Preview Modal for Single-Screen Projects */}
       <AnimatePresence>
-        {modalItem && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[9999] bg-black/88 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
-            onClick={closeModal}
-          >
-            <motion.div
-              initial={{ scale: 0.96, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.96, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={(e) => e.stopPropagation()}
-              data-lenis-prevent="true"
-              onWheel={(e) => e.stopPropagation()}
-              className="bg-white rounded-lg max-w-[680px] w-full max-h-[90vh] overflow-y-auto border border-zinc-200/80 shadow-2xl relative flex flex-col"
-            >
-              {/* Header */}
-              <div className="sticky top-0 bg-white/95 backdrop-blur-xs border-b border-zinc-200/80 px-5 py-4 flex items-center justify-between z-10">
-                <div>
-                  <span className="text-[11.5px] font-semibold uppercase tracking-wider text-[#71717A]">
-                    {modalItem.tag}
-                  </span>
-                  <h3
-                    style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
-                    className="font-display font-bold text-[18px] text-[#141417]"
-                  >
-                    {modalItem.title}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 hover:text-[#0268BF] flex items-center justify-center text-sm font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40"
-                  aria-label="Close"
-                >
-                  ✕
-                </button>
-              </div>
-
-              {/* Body */}
-              <div className="p-5 flex flex-col gap-4">
-                <div className="w-full aspect-video rounded-md overflow-hidden bg-[#F4F4F6] border border-zinc-200/80">
-                  <img
-                    src={modalItem.image}
-                    alt={modalItem.title}
-                    draggable={false}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-
-                <div className="mt-2">
-                  <h4 className="text-[13px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">
-                    Project Brief
-                  </h4>
-                  <p className="text-[14.5px] text-[#52525B] leading-relaxed">
-                    {modalItem.brief || modalItem.summary}
-                  </p>
-                </div>
-
-                {modalItem.tools && (
-                  <div>
-                    <h4 className="text-[13px] font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">
-                      Tools &amp; Competencies
-                    </h4>
-                    <div className="flex flex-wrap gap-1.5">
-                      {modalItem.tools.map((tool) => (
-                        <span
-                          key={tool}
-                          className="px-2.5 py-1 rounded bg-zinc-100 text-zinc-700 text-[12px] font-medium"
-                        >
-                          {tool}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          </motion.div>
+        {activePreview && (
+          <ShowcaseModal
+            item={activePreview}
+            onClose={() => setActivePreview(null)}
+            disciplineLabel="Product & UX Design"
+            toolsBadge={{
+              text: "Fg",
+              className: "bg-[#1E1E1E] text-[#A259FF]",
+            }}
+            closeLabel="Close Preview"
+          />
         )}
       </AnimatePresence>
-
-      {/* ── FOOTER ─────────────────────────────────────────────────── */}
-      <footer className="w-full bg-white pt-10 pb-16">
-        <div className="max-w-[590px] mx-auto px-5 sm:px-6">
-          <div className="inline-flex items-center gap-2 text-[14px] font-normal text-[#52525B] mb-4">
-            <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
-            <span>Open to work · India</span>
-          </div>
-
-          <h2
-            style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
-            className="font-display font-extrabold text-[32px] sm:text-[52px] text-[#111113] tracking-[-0.04em] leading-[1.08] sm:leading-[1.02]"
-          >
-            Have a product or <br className="hidden sm:block" />
-            brand in mind?
-          </h2>
-
-          <div className="flex flex-wrap items-center gap-6 mt-7 text-[15px] font-medium text-[#3F3F46]">
-            <EmailLink className="hover:text-[#0268BF] hover:underline decoration-[#0268BF] underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40" />
-            <a
-              href="https://www.linkedin.com/in/bineet-barthwal/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[#0268BF] hover:underline decoration-[#0268BF] underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40"
-            >
-              LinkedIn
-            </a>
-            <a
-              href="/resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[#0268BF] hover:underline decoration-[#0268BF] underline-offset-4 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40"
-            >
-              Resume
-            </a>
-            <Link className="text-[#71717A] hover:text-[#0268BF] transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40" href="/privacy">
-              Privacy Policy
-            </Link>
-          </div>
-        </div>
-      </footer>
-    </main>
+    </CaseStudyShell>
   );
 }

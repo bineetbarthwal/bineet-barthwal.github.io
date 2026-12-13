@@ -346,6 +346,42 @@ body {
   animation: planeGroundSmoke 2.75s ease-out -2.15s infinite;
 }
 
+@keyframes planeFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.plane-float {
+  animation: planeFloat 3.8s ease-in-out infinite;
+}
+
+.plane-float-delayed {
+  animation: planeFloat 4.5s ease-in-out -1.6s infinite;
+}
+
+@keyframes cloudDrift {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+.cloud-drift-slow {
+  animation: cloudDrift 7s ease-in-out infinite;
+}
+
+.cloud-drift-alt {
+  animation: cloudDrift 8.5s ease-in-out -3.2s infinite;
+}
+
 @keyframes emojiWave {
   0% {
     transform: rotate(0deg);
@@ -454,7 +490,11 @@ body {
   .plane-idle,
   .plane-prop-a,
   .plane-prop-b,
-  .plane-smoke {
+  .plane-smoke,
+  .plane-float,
+  .plane-float-delayed,
+  .cloud-drift-slow,
+  .cloud-drift-alt {
     animation: none !important;
   }
   .plane-prop-b {
