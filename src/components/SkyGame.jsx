@@ -25,20 +25,41 @@ const GAP_HEIGHT_RATIO = 0.4;
 const MAX_GAP_TIGHTEN = 0.2;
 const DIFFICULTY_START_SCORE = 10;
 const DIFFICULTY_CAP_SCORE = 48;
+const STORM_START_SCORE = 51;
+const STORM_CAP_SCORE = 76;
+const STORM_SPEED_BONUS = 0.33; // 1.45x -> 1.78x base scroll speed after crossing 50
+const STORM_GAP_BONUS = 0.09; // Additional gap tighten (clamped >= 50 logical px)
+const STORM_CALLOUT_DURATION_S = 2.15;
 const GAMEOVER_COOLDOWN_MS = 350;
 const SHAKE_DURATION_S = 0.11;
 const EXHAUST_LIFE_S = 0.25;
 const CALLOUT_DURATION_S = 1.2;
 
 const PIXEL_CALLOUT_GLYPHS = {
-  N: ["10001", "11001", "10101", "10011", "10001"],
-  E: ["1111", "1000", "1110", "1000", "1111"],
-  W: ["10001", "10001", "10101", "11011", "10001"],
+  A: ["0110", "1001", "1111", "1001", "1001"],
   B: ["1110", "1001", "1110", "1001", "1110"],
+  C: ["0111", "1000", "1000", "1000", "0111"],
+  D: ["1110", "1001", "1001", "1001", "1110"],
+  E: ["1111", "1000", "1110", "1000", "1111"],
+  F: ["1111", "1000", "1110", "1000", "1000"],
+  G: ["0111", "1000", "1011", "1001", "0111"],
+  H: ["1001", "1001", "1111", "1001", "1001"],
+  I: ["111", "010", "010", "010", "111"],
+  K: ["1001", "1010", "1100", "1010", "1001"],
+  L: ["1000", "1000", "1000", "1000", "1111"],
+  M: ["10001", "11011", "10101", "10001", "10001"],
+  N: ["10001", "11001", "10101", "10011", "10001"],
+  O: ["0110", "1001", "1001", "1001", "0110"],
+  R: ["1110", "1001", "1110", "1010", "1001"],
   S: ["0111", "1000", "0110", "0001", "1110"],
   T: ["11111", "00100", "00100", "00100", "00100"],
+  U: ["1001", "1001", "1001", "1001", "0110"],
+  W: ["10001", "10001", "10101", "11011", "10001"],
+  "0": ["0110", "1011", "1101", "1001", "0110"],
+  "5": ["1111", "1000", "1110", "0001", "1110"],
+  "+": ["000", "010", "111", "010", "000"],
   "!": ["1", "1", "1", "0", "1"],
-  " ": ["000", "000", "000", "000", "000"],
+  " ": ["00", "00", "00", "00", "00"],
 };
 
 const LOGBOOK_MILESTONES = [
@@ -127,6 +148,25 @@ const LOGBOOK_MILESTONES = [
       </>
     ),
   },
+  {
+    minScore: 54,
+    code: "50+ ⚡",
+    content: (
+      <>
+        Storm overdrive unlocked{" "}
+        <span className="inline-block animate-emoji-pop">⚡</span> Past 50 — watch
+        for moving clouds, or say hi at{" "}
+        <a
+          href="mailto:hello@bineet.in"
+          onClick={(e) => e.stopPropagation()}
+          onPointerDown={(e) => e.stopPropagation()}
+          className="text-[#0268BF] font-medium underline underline-offset-2 hover:text-[#014A8A]"
+        >
+          hello@bineet.in
+        </a>
+      </>
+    ),
+  },
 ];
 
 function getActiveLogbookEntry(score) {
@@ -142,11 +182,285 @@ function formatScore(n) {
   return String(Math.max(0, Math.min(999, Math.floor(n)))).padStart(3, "0");
 }
 
-function getPilotRank(score) {
-  if (score >= 50) return "ACE";
-  if (score >= 25) return "CAPTAIN";
-  if (score >= 10) return "PILOT";
-  return "ROOKIE";
+const PILOT_RANKS = [
+  {
+    id: "legend",
+    label: "SKY LEGEND",
+    minScore: 75,
+    stars: 5,
+    accentHex: "#D97706",
+    boxBg: "bg-[#FFFBEB]",
+    tagline: "Max rank · Storm Mode master",
+    nextLabel: null,
+    nextThreshold: null,
+  },
+  {
+    id: "ace",
+    label: "ACE",
+    minScore: 50,
+    stars: 4,
+    accentHex: "#E03E2D",
+    boxBg: "bg-[#FEF2F2]",
+    tagline: "Beat the hangar · Storm flyer",
+    nextLabel: "Sky Legend",
+    nextThreshold: 75,
+  },
+  {
+    id: "captain",
+    label: "CAPTAIN",
+    minScore: 25,
+    stars: 3,
+    accentHex: "#1D4ED8",
+    boxBg: "bg-[#EFF6FF]",
+    tagline: "Leading the squadron",
+    nextLabel: "Ace",
+    nextThreshold: 50,
+  },
+  {
+    id: "pilot",
+    label: "PILOT",
+    minScore: 10,
+    stars: 2,
+    accentHex: "#0268BF",
+    boxBg: "bg-[#F0F7FF]",
+    tagline: "Steady wings in flight",
+    nextLabel: "Captain",
+    nextThreshold: 25,
+  },
+  {
+    id: "rookie",
+    label: "ROOKIE",
+    minScore: 0,
+    stars: 1,
+    accentHex: "#52525B",
+    boxBg: "bg-[#F4F4F5]",
+    tagline: "Clear skies ahead",
+    nextLabel: "Pilot",
+    nextThreshold: 10,
+  },
+];
+
+function getPilotRankInfo(score) {
+  const rank =
+    PILOT_RANKS.find((tier) => score >= tier.minScore) ||
+    PILOT_RANKS[PILOT_RANKS.length - 1];
+
+  if (!rank.nextThreshold) {
+    return {
+      ...rank,
+      progressPct: 100,
+      remaining: 0,
+    };
+  }
+
+  const span = rank.nextThreshold - rank.minScore;
+  const progressPct = Math.max(
+    8,
+    Math.min(100, Math.round(((score - rank.minScore) / span) * 100))
+  );
+  return {
+    ...rank,
+    progressPct,
+    remaining: Math.max(1, rank.nextThreshold - score),
+  };
+}
+
+function RankHeadgearSprite({ rankId }) {
+  if (rankId === "legend") {
+    return (
+      <svg
+        shapeRendering="crispEdges"
+        viewBox="0 0 18 14"
+        aria-hidden="true"
+        className="w-8 h-7"
+      >
+        {/* Side pixel wings */}
+        <rect x="0" y="3" width="3" height="1" fill="#18181B" />
+        <rect x="0" y="4" width="3" height="2" fill="#FFFFFF" />
+        <rect x="1" y="6" width="2" height="2" fill="#FDE047" />
+        <rect x="2" y="8" width="1" height="1" fill="#B45309" />
+
+        <rect x="15" y="3" width="3" height="1" fill="#18181B" />
+        <rect x="15" y="4" width="3" height="2" fill="#FFFFFF" />
+        <rect x="15" y="6" width="2" height="2" fill="#FDE047" />
+        <rect x="15" y="8" width="1" height="1" fill="#B45309" />
+
+        {/* Gold helmet outline & dome */}
+        <rect x="6" y="0" width="6" height="1" fill="#18181B" />
+        <rect x="4" y="1" width="2" height="1" fill="#18181B" />
+        <rect x="12" y="1" width="2" height="1" fill="#18181B" />
+        <rect x="3" y="2" width="1" height="8" fill="#18181B" />
+        <rect x="14" y="2" width="1" height="8" fill="#18181B" />
+
+        <rect x="6" y="1" width="6" height="3" fill="#FDE047" />
+        <rect x="4" y="2" width="10" height="7" fill="#F59E0B" />
+        <rect x="6" y="1" width="4" height="2" fill="#FEF08A" />
+        <rect x="8" y="2" width="2" height="2" fill="#E03E2D" />
+
+        {/* Smoked ace visor + glint */}
+        <rect x="4" y="5" width="10" height="3" fill="#18181B" />
+        <rect x="5" y="5" width="3" height="1" fill="#38BDF8" />
+        <rect x="6" y="6" width="2" height="1" fill="#BAE6FD" />
+        <rect x="10" y="6" width="2" height="1" fill="#0284C7" />
+
+        {/* Chin & mask */}
+        <rect x="5" y="8" width="8" height="4" fill="#92400E" />
+        <rect x="6" y="9" width="6" height="2" fill="#27272A" />
+        <rect x="8" y="11" width="2" height="2" fill="#18181B" />
+      </svg>
+    );
+  }
+
+  if (rankId === "ace") {
+    return (
+      <svg
+        shapeRendering="crispEdges"
+        viewBox="0 0 16 14"
+        aria-hidden="true"
+        className="w-7 h-7"
+      >
+        {/* Helmet outline */}
+        <rect x="5" y="0" width="6" height="1" fill="#18181B" />
+        <rect x="3" y="1" width="2" height="1" fill="#18181B" />
+        <rect x="11" y="1" width="2" height="1" fill="#18181B" />
+        <rect x="2" y="2" width="1" height="8" fill="#18181B" />
+        <rect x="13" y="2" width="1" height="8" fill="#18181B" />
+
+        {/* White shell + red biplane center stripe */}
+        <rect x="5" y="1" width="6" height="3" fill="#FFFFFF" />
+        <rect x="3" y="2" width="10" height="7" fill="#F4F4F5" />
+        <rect x="11" y="3" width="2" height="5" fill="#D4D4D8" />
+        <rect x="7" y="1" width="2" height="3" fill="#E03E2D" />
+        <rect x="7" y="1" width="1" height="2" fill="#F47158" />
+
+        {/* Wraparound smoked visor */}
+        <rect x="3" y="4" width="10" height="4" fill="#18181B" />
+        <rect x="4" y="4" width="8" height="3" fill="#09090B" />
+        <rect x="4" y="5" width="3" height="1" fill="#38BDF8" />
+        <rect x="5" y="4" width="2" height="1" fill="#BAE6FD" />
+        <rect x="9" y="5" width="2" height="1" fill="#0284C7" />
+
+        {/* Cheek plates + oxygen mask */}
+        <rect x="3" y="9" width="2" height="2" fill="#52525B" />
+        <rect x="11" y="9" width="2" height="2" fill="#52525B" />
+        <rect x="5" y="8" width="6" height="4" fill="#27272A" />
+        <rect x="6" y="9" width="4" height="2" fill="#52525B" />
+        <rect x="7" y="11" width="2" height="2" fill="#18181B" />
+      </svg>
+    );
+  }
+
+  if (rankId === "captain") {
+    return (
+      <svg
+        shapeRendering="crispEdges"
+        viewBox="0 0 16 14"
+        aria-hidden="true"
+        className="w-7 h-7"
+      >
+        {/* Flared officer cap outline */}
+        <rect x="3" y="1" width="10" height="1" fill="#18181B" />
+        <rect x="1" y="2" width="2" height="1" fill="#18181B" />
+        <rect x="13" y="2" width="2" height="1" fill="#18181B" />
+        <rect x="0" y="3" width="1" height="3" fill="#18181B" />
+        <rect x="15" y="3" width="1" height="3" fill="#18181B" />
+        <rect x="1" y="6" width="2" height="1" fill="#18181B" />
+        <rect x="13" y="6" width="2" height="1" fill="#18181B" />
+
+        {/* Crisp officer crown */}
+        <rect x="3" y="2" width="10" height="2" fill="#FFFFFF" />
+        <rect x="1" y="3" width="2" height="3" fill="#F1F5F9" />
+        <rect x="13" y="3" width="2" height="3" fill="#E2E8F0" />
+        <rect x="3" y="4" width="10" height="3" fill="#1E3A8A" />
+
+        {/* Gold wings insignia */}
+        <rect x="5" y="3" width="6" height="1" fill="#F59E0B" />
+        <rect x="6" y="4" width="4" height="2" fill="#FDE047" />
+        <rect x="7" y="4" width="2" height="1" fill="#FFFFFF" />
+
+        {/* Gold braid band & glossy peak visor */}
+        <rect x="2" y="7" width="12" height="2" fill="#18181B" />
+        <rect x="3" y="7" width="10" height="1" fill="#F59E0B" />
+        <rect x="3" y="9" width="10" height="2" fill="#18181B" />
+        <rect x="5" y="11" width="6" height="1" fill="#18181B" />
+        <rect x="4" y="9" width="3" height="1" fill="#52525B" />
+      </svg>
+    );
+  }
+
+  if (rankId === "pilot") {
+    return (
+      <svg
+        shapeRendering="crispEdges"
+        viewBox="0 0 16 14"
+        aria-hidden="true"
+        className="w-7 h-7"
+      >
+        {/* Aviator helmet outline */}
+        <rect x="5" y="1" width="6" height="1" fill="#18181B" />
+        <rect x="3" y="2" width="2" height="1" fill="#18181B" />
+        <rect x="11" y="2" width="2" height="1" fill="#18181B" />
+        <rect x="2" y="3" width="1" height="8" fill="#18181B" />
+        <rect x="13" y="3" width="1" height="8" fill="#18181B" />
+        <rect x="3" y="11" width="2" height="1" fill="#18181B" />
+        <rect x="11" y="11" width="2" height="1" fill="#18181B" />
+
+        {/* Saddle leather dome + earflaps */}
+        <rect x="5" y="2" width="6" height="8" fill="#9A4D18" />
+        <rect x="3" y="3" width="10" height="7" fill="#9A4D18" />
+        <rect x="5" y="2" width="4" height="2" fill="#C26A27" />
+        <rect x="3" y="9" width="2" height="2" fill="#7C3A10" />
+        <rect x="11" y="9" width="2" height="2" fill="#7C3A10" />
+        <rect x="5" y="10" width="6" height="2" fill="#52525B" />
+        <rect x="4" y="11" width="8" height="1" fill="#27272A" />
+
+        {/* Twin aviator goggles with glass glint */}
+        <rect x="2" y="4" width="12" height="4" fill="#18181B" />
+        <rect x="7" y="4" width="2" height="1" fill="#9A4D18" />
+        <rect x="7" y="7" width="2" height="1" fill="#9A4D18" />
+        <rect x="3" y="5" width="3" height="2" fill="#7DD3FC" />
+        <rect x="10" y="5" width="3" height="2" fill="#7DD3FC" />
+        <rect x="3" y="5" width="1" height="1" fill="#FFFFFF" />
+        <rect x="10" y="5" width="1" height="1" fill="#FFFFFF" />
+      </svg>
+    );
+  }
+
+  // Rookie propeller beanie
+  return (
+    <svg
+      shapeRendering="crispEdges"
+      viewBox="0 0 16 14"
+      aria-hidden="true"
+      className="w-7 h-7"
+    >
+      {/* Propeller blades & spinner */}
+      <rect x="4" y="1" width="8" height="1" fill="#F59E0B" />
+      <rect x="5" y="1" width="2" height="1" fill="#FDE047" />
+      <rect x="9" y="1" width="2" height="1" fill="#FDE047" />
+      <rect x="7" y="1" width="2" height="2" fill="#18181B" />
+
+      {/* Cap outline */}
+      <rect x="5" y="3" width="6" height="1" fill="#18181B" />
+      <rect x="3" y="4" width="2" height="1" fill="#18181B" />
+      <rect x="11" y="4" width="2" height="1" fill="#18181B" />
+      <rect x="2" y="5" width="1" height="4" fill="#18181B" />
+      <rect x="13" y="5" width="1" height="4" fill="#18181B" />
+
+      {/* Blue panels + white stripe */}
+      <rect x="5" y="4" width="6" height="5" fill="#0268BF" />
+      <rect x="3" y="5" width="2" height="4" fill="#0268BF" />
+      <rect x="11" y="5" width="2" height="4" fill="#0268BF" />
+      <rect x="7" y="4" width="2" height="5" fill="#FFFFFF" />
+      <rect x="3" y="7" width="2" height="2" fill="#014A8A" />
+
+      {/* Visor brim */}
+      <rect x="2" y="9" width="13" height="2" fill="#18181B" />
+      <rect x="11" y="11" width="4" height="1" fill="#18181B" />
+      <rect x="3" y="9" width="8" height="1" fill="#3F3F46" />
+      <rect x="12" y="10" width="2" height="1" fill="#52525B" />
+    </svg>
+  );
 }
 
 function getDifficultyProgress(score) {
@@ -154,6 +468,14 @@ function getDifficultyProgress(score) {
   return Math.min(
     1,
     (score - DIFFICULTY_START_SCORE) / (DIFFICULTY_CAP_SCORE - DIFFICULTY_START_SCORE)
+  );
+}
+
+function getStormProgress(score) {
+  if (score < STORM_START_SCORE) return 0;
+  return Math.min(
+    1,
+    (score - STORM_START_SCORE) / (STORM_CAP_SCORE - STORM_START_SCORE)
   );
 }
 
@@ -184,10 +506,12 @@ function drawStormPillar(ctx, gate, logicalH, t) {
     if (gate.sparkSide === 0 || topBottom > 36) {
       const sy = Math.max(10, topBottom - 16);
       const sx = x + 10;
-      const blink = Math.floor(t * 6 + gate.id) % 4 !== 0;
+      const freq = gate.oscAmp > 0 ? 10 : 6;
+      const blink = Math.floor(t * freq + gate.id) % 4 !== 0;
       if (blink) {
-        ctx.fillStyle = "#FEB608";
+        ctx.fillStyle = gate.oscAmp > 0 ? "#FEF08A" : "#FEB608";
         ctx.fillRect(sx, sy, 2, 2);
+        ctx.fillStyle = "#FEB608";
         ctx.fillRect(sx - 1, sy + 2, 2, 2);
         ctx.fillRect(sx, sy + 4, 1, 2);
       }
@@ -210,62 +534,41 @@ function drawStormPillar(ctx, gate, logicalH, t) {
     drawSolidCircle(ctx, x + 19, capY + 1, 5, "#27272A");
     drawSolidCircle(ctx, x + 11, capY + 2, 5, "#3F3F46");
 
-    if (gate.sparkSide === 1 && h > 32) {
+    if ((gate.sparkSide === 1 || gate.oscAmp > 0) && h > 32) {
       const sy = Math.min(logicalH - 12, bottomTop + 11);
       const sx = x + 13;
-      const blink = Math.floor(t * 6 + gate.id + 2) % 4 !== 0;
+      const freq = gate.oscAmp > 0 ? 10 : 6;
+      const blink = Math.floor(t * freq + gate.id + 2) % 4 !== 0;
       if (blink) {
-        ctx.fillStyle = "#FEB608";
+        ctx.fillStyle = gate.oscAmp > 0 ? "#FEF08A" : "#FEB608";
         ctx.fillRect(sx, sy, 2, 2);
+        ctx.fillStyle = "#FEB608";
         ctx.fillRect(sx + 1, sy + 2, 2, 2);
       }
     }
   }
 }
 
-// Draw crisp pixel/mono "NEW BEST!" floating banner near top-center without obstructing flight
-function drawNewBestCallout(ctx, logicalW, life) {
-  if (life <= 0) return;
-
-  const text = "NEW BEST!";
-  const progress = 1 - life / CALLOUT_DURATION_S;
-  const alpha = Math.max(0, Math.min(1, life / 0.35));
-
-  let textW = 0;
+function measurePixelLineWidth(text) {
+  let width = 0;
   for (let i = 0; i < text.length; i++) {
     const glyph = PIXEL_CALLOUT_GLYPHS[text[i]];
     if (!glyph) continue;
-    textW += glyph[0].length;
+    width += glyph[0].length;
     if (i < text.length - 1 && text[i] !== " " && text[i + 1] !== " ") {
-      textW += 1;
+      width += 1;
     }
   }
+  return width;
+}
 
-  const padX = 4;
-  const padY = 3;
-  const boxW = textW + padX * 2;
-  const boxH = 5 + padY * 2;
-  const boxX = Math.round((logicalW - boxW) / 2);
-  const boxY = Math.round(14 - progress * 8);
-
-  ctx.save();
-  ctx.globalAlpha = alpha;
-
-  // Hard pixel offset shadow & crisp #111111 outline
-  ctx.fillStyle = "#111111";
-  ctx.fillRect(boxX + 1, boxY + 1, boxW, boxH);
-  ctx.fillRect(boxX - 1, boxY - 1, boxW + 2, boxH + 2);
-
-  ctx.fillStyle = "#FFFFFF";
-  ctx.fillRect(boxX, boxY, boxW, boxH);
-
-  let cursorX = boxX + padX;
-  const startY = boxY + padY;
+function drawPixelTextLine(ctx, text, startX, startY, colorMap) {
+  let cursorX = startX;
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
     const glyph = PIXEL_CALLOUT_GLYPHS[ch];
     if (!glyph) continue;
-    ctx.fillStyle = ch === "!" ? "#F59E0B" : "#0268BF";
+    ctx.fillStyle = colorMap(ch);
     for (let r = 0; r < glyph.length; r++) {
       const row = glyph[r];
       for (let c = 0; c < row.length; c++) {
@@ -278,6 +581,47 @@ function drawNewBestCallout(ctx, logicalW, life) {
     if (i < text.length - 1 && ch !== " " && text[i + 1] !== " ") {
       cursorX += 1;
     }
+  }
+}
+
+// Shared pixel-art floating callout renderer (supports 1 or 2 crisp bitmap lines)
+function drawPixelCallout(
+  ctx,
+  logicalW,
+  { life, maxLife, line1, line2 = null, line1Color, line2Color = () => "#111111", baseY = 14 }
+) {
+  if (life <= 0) return;
+
+  const progress = 1 - life / maxLife;
+  const alpha = Math.max(0, Math.min(1, life / 0.35));
+
+  const w1 = measurePixelLineWidth(line1);
+  const w2 = line2 ? measurePixelLineWidth(line2) : 0;
+  const padX = 4;
+  const padY = 3;
+  const lineGap = line2 ? 3 : 0;
+  const boxW = Math.max(w1, w2) + padX * 2;
+  const boxH = 5 + (line2 ? 5 + lineGap : 0) + padY * 2;
+  const boxX = Math.round((logicalW - boxW) / 2);
+  const boxY = Math.round(baseY - progress * 6);
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  // Hard pixel offset shadow & crisp #111111 outline
+  ctx.fillStyle = "#111111";
+  ctx.fillRect(boxX + 1, boxY + 1, boxW, boxH);
+  ctx.fillRect(boxX - 1, boxY - 1, boxW + 2, boxH + 2);
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(boxX, boxY, boxW, boxH);
+
+  const line1X = boxX + Math.round((boxW - w1) / 2);
+  drawPixelTextLine(ctx, line1, line1X, boxY + padY, line1Color);
+
+  if (line2) {
+    const line2X = boxX + Math.round((boxW - w2) / 2);
+    drawPixelTextLine(ctx, line2, line2X, boxY + padY + 5 + lineGap, line2Color);
   }
 
   ctx.restore();
@@ -307,7 +651,10 @@ export default function SkyGame() {
     score: 0,
     previousBest: 0,
     celebratedThisRun: false,
+    stormAnnouncedThisRun: false,
     calloutLife: 0,
+    stormCalloutLife: 0,
+    stormBlend: 0,
     shakeTimer: 0,
     nextGateId: 1,
     lastGapY: 90,
@@ -384,7 +731,10 @@ export default function SkyGame() {
       g.score = 0;
       g.previousBest = bestRef.current;
       g.celebratedThisRun = false;
+      g.stormAnnouncedThisRun = false;
       g.calloutLife = 0;
+      g.stormCalloutLife = 0;
+      g.stormBlend = 0;
       g.shakeTimer = 0;
       g.nextGateId = 1;
       g.lastGapY = Math.round(g.logicalH * 0.5);
@@ -458,6 +808,9 @@ export default function SkyGame() {
       g.score = 0;
       g.previousBest = bestRef.current;
       g.celebratedThisRun = false;
+      g.stormAnnouncedThisRun = false;
+      g.stormCalloutLife = 0;
+      g.stormBlend = 0;
       spawnExhaustBurst(g);
       setScore(0);
       setIsNewBest(false);
@@ -483,7 +836,8 @@ export default function SkyGame() {
   const handleCopyScore = useCallback(
     (e) => {
       e.stopPropagation();
-      const text = `Scored ${score} in the hangar — bineet.in/fly`;
+      const rankLabel = getPilotRankInfo(score).label;
+      const text = `Scored ${score} (${rankLabel}) in the hangar — bineet.in/fly`;
       if (navigator.clipboard?.writeText) {
         navigator.clipboard
           .writeText(text)
@@ -556,31 +910,40 @@ export default function SkyGame() {
 
     const spawnGate = (g, spawnX) => {
       const diff = getDifficultyProgress(g.score);
+      const stormDiff = getStormProgress(g.score + 1);
+      const isStormGate = g.score >= 50;
       const baseGapH = Math.max(
         MIN_GAP_HEIGHT,
         Math.round(g.logicalH * GAP_HEIGHT_RATIO)
       );
-      const gapH = Math.max(
-        56,
-        Math.round(baseGapH * (1 - MAX_GAP_TIGHTEN * diff))
-      );
+      const gapTighten = MAX_GAP_TIGHTEN + STORM_GAP_BONUS * stormDiff;
+      const gapH = Math.max(50, Math.round(baseGapH * (1 - gapTighten * diff)));
 
-      const margin = Math.round(gapH / 2) + 18;
+      const oscAmp = isStormGate ? Math.round(6 + 6 * stormDiff) : 0;
+      const oscSpeed = isStormGate ? 1.35 + 0.55 * stormDiff : 0;
+      const margin = Math.round(gapH / 2) + 18 + oscAmp;
       const minGapY = margin;
       const maxGapY = Math.max(minGapY + 1, g.logicalH - margin - 10);
 
-      // Reachable consecutive vertical step even at top difficulty speed
-      const maxDelta = Math.min(42, Math.max(28, Math.round(g.logicalH * 0.19)));
+      // Reachable consecutive vertical step even during post-50 storm winds
+      const maxDelta = Math.min(
+        isStormGate ? 48 : 42,
+        Math.max(28, Math.round(g.logicalH * (isStormGate ? 0.22 : 0.19)))
+      );
       const low = Math.max(minGapY, g.lastGapY - maxDelta);
       const high = Math.min(maxGapY, g.lastGapY + maxDelta);
-      const gapY = Math.round(low + Math.random() * (high - low));
-      g.lastGapY = gapY;
+      const baseGapY = Math.round(low + Math.random() * (high - low));
+      g.lastGapY = baseGapY;
 
       g.gates.push({
         id: g.nextGateId++,
         x: spawnX,
-        gapY,
+        gapY: baseGapY,
+        baseGapY,
         gapH,
+        oscAmp,
+        oscSpeed,
+        oscPhase: g.nextGateId * 1.15,
         passed: false,
         sparkSide: g.nextGateId % 2,
       });
@@ -597,6 +960,11 @@ export default function SkyGame() {
       if (g.calloutLife > 0) {
         g.calloutLife = Math.max(0, g.calloutLife - dt);
       }
+      if (g.stormCalloutLife > 0) {
+        g.stormCalloutLife = Math.max(0, g.stormCalloutLife - dt);
+      }
+      const stormTarget = g.state === "playing" && g.score > 50 ? 1 : g.state === "gameover" && g.score > 50 ? 1 : 0;
+      g.stormBlend += (stormTarget - g.stormBlend) * Math.min(1, dt * 1.2);
 
       if (g.state === "idle") {
         g.planeY = Math.round(g.logicalH * 0.44) + Math.sin(g.time * 2.4) * 3;
@@ -649,10 +1017,16 @@ export default function SkyGame() {
           if (p.life <= 0) g.confetti.splice(i, 1);
         }
 
-        // Progressive difficulty curve (relaxed 0–9, smooth ramp 10–48)
+        // Progressive difficulty curve (relaxed 0–9, ramp 10–48, storm surge 51+)
         const diff = getDifficultyProgress(g.score);
-        const scrollSpeed = BASE_SCROLL_SPEED * (1 + (MAX_SPEED_MULTIPLIER - 1) * diff);
-        const gateSpacing = BASE_GATE_SPACING + Math.round(MAX_GATE_SPACING_BOOST * diff);
+        const stormDiff = getStormProgress(g.score);
+        const scrollSpeed =
+          BASE_SCROLL_SPEED *
+          (1 + (MAX_SPEED_MULTIPLIER - 1) * diff + STORM_SPEED_BONUS * stormDiff);
+        const gateSpacing =
+          BASE_GATE_SPACING +
+          Math.round(MAX_GATE_SPACING_BOOST * diff) -
+          Math.round(12 * stormDiff);
 
         if (g.gates.length === 0) {
           spawnGate(g, g.logicalW + 8);
@@ -672,8 +1046,13 @@ export default function SkyGame() {
         for (let i = g.gates.length - 1; i >= 0; i--) {
           const gate = g.gates[i];
           gate.x -= scrollSpeed * dt;
+          if (gate.oscAmp > 0) {
+            gate.gapY =
+              gate.baseGapY +
+              Math.sin(g.time * gate.oscSpeed + gate.oscPhase) * gate.oscAmp;
+          }
 
-          // Gate cleared -> score & check mid-flight record celebration
+          // Gate cleared -> score & check record / post-50 overdrive callouts
           if (!gate.passed && gate.x + GATE_WIDTH < g.planeX + 3) {
             gate.passed = true;
             g.score += 1;
@@ -690,6 +1069,12 @@ export default function SkyGame() {
             ) {
               g.celebratedThisRun = true;
               g.calloutLife = CALLOUT_DURATION_S;
+              spawnConfettiBurst(g);
+            }
+
+            if (g.score > 50 && !g.stormAnnouncedThisRun) {
+              g.stormAnnouncedThisRun = true;
+              g.stormCalloutLife = STORM_CALLOUT_DURATION_S;
               spawnConfettiBurst(g);
             }
           }
@@ -846,9 +1231,34 @@ export default function SkyGame() {
         ctx.translate(sx, sy);
       }
 
-      // 1. Oceanic azure sky matching SpecimenBanner (#5CA4E6)
-      ctx.fillStyle = SKY_COLOR;
+      // 1. Oceanic azure sky shifting subtly toward storm-cobalt past 50
+      if (g.stormBlend > 0.01) {
+        const b = g.stormBlend;
+        const r = Math.round(92 + (70 - 92) * b);
+        const gr = Math.round(164 + (124 - 164) * b);
+        const bl = Math.round(230 + (192 - 230) * b);
+        ctx.fillStyle = `rgb(${r}, ${gr}, ${bl})`;
+      } else {
+        ctx.fillStyle = SKY_COLOR;
+      }
       ctx.fillRect(-4, -4, g.logicalW + 8, g.logicalH + 8);
+
+      // High-altitude horizontal wind streaks during storm mode
+      if (g.stormBlend > 0.05) {
+        ctx.save();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.globalAlpha = 0.24 * g.stormBlend;
+        for (let i = 0; i < 8; i++) {
+          const speed = 95 + (i % 3) * 28;
+          const span = g.logicalW + 30;
+          const wx = Math.round(
+            g.logicalW + 15 - ((g.time * speed + i * 67) % span)
+          );
+          const wy = Math.round(14 + ((i * 29) % Math.max(40, g.logicalH - 52)));
+          ctx.fillRect(wx, wy, 6 + (i % 2) * 3, 1);
+        }
+        ctx.restore();
+      }
 
       // 2. Drifting parallax cumulus clouds
       drawBackgroundClouds(g);
@@ -891,9 +1301,27 @@ export default function SkyGame() {
       }
       ctx.globalAlpha = 1;
 
-      // 7. Mid-flight "NEW BEST!" floating pixel callout
+      // 7. Mid-flight pixel banners ("NEW BEST!" & post-50 "STORM" warning/congrats)
       if (g.calloutLife > 0) {
-        drawNewBestCallout(ctx, g.logicalW, g.calloutLife);
+        drawPixelCallout(ctx, g.logicalW, {
+          life: g.calloutLife,
+          maxLife: CALLOUT_DURATION_S,
+          line1: "NEW BEST!",
+          line1Color: (ch) => (ch === "!" ? "#F59E0B" : "#0268BF"),
+          baseY: 14,
+        });
+      }
+
+      if (g.stormCalloutLife > 0) {
+        drawPixelCallout(ctx, g.logicalW, {
+          life: g.stormCalloutLife,
+          maxLife: STORM_CALLOUT_DURATION_S,
+          line1: "50+ ACE UNLOCKED!",
+          line2: "WATCH FOR STORM WINDS!",
+          line1Color: (ch) => (ch === "!" ? "#F59E0B" : "#0268BF"),
+          line2Color: () => "#E03E2D",
+          baseY: g.calloutLife > 0 ? 32 : 14,
+        });
       }
 
       // 8. Game Over charcoal smoke burst from nose
@@ -937,7 +1365,8 @@ export default function SkyGame() {
   };
 
   const activeLogbook = getActiveLogbookEntry(score);
-  const pilotRank = getPilotRank(score);
+  const rankInfo = getPilotRankInfo(score);
+  const inStormMode = score > 50;
 
   return (
     <main
@@ -949,13 +1378,20 @@ export default function SkyGame() {
         <div className="mb-3 flex items-center justify-between gap-4">
           <BackButton href="/" label="Back to home" />
 
-          <div className="flex items-center gap-3 sm:gap-4 font-mono text-xs tracking-tight tabular-nums">
+          <div className="flex items-center gap-2.5 sm:gap-4 font-mono text-xs tracking-tight tabular-nums">
+            {inStormMode && (
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] bg-[#FEF3C7] text-[#B45309] border border-[#F59E0B]/60 text-[10px] font-bold uppercase tracking-[0.06em]">
+                ⚡ STORM
+              </span>
+            )}
             <span className="text-zinc-400">BEST {formatScore(bestScore)}</span>
             <span
               className={
                 isNewBest && score > 0
                   ? "text-[#0268BF] font-medium"
-                  : "text-[#111111] font-medium"
+                  : inStormMode
+                    ? "text-[#D97706] font-semibold"
+                    : "text-[#111111] font-medium"
               }
             >
               SCORE {formatScore(score)}
@@ -1028,10 +1464,50 @@ export default function SkyGame() {
                   </div>
                 </div>
 
-                {/* Pilot Rank Badge */}
-                <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[3px] border border-zinc-300 bg-zinc-50 font-mono text-[10px] tracking-[0.1em] uppercase text-zinc-500">
-                  <span>PILOT RANK</span>
-                  <span className="font-bold text-[#111111]">· {pilotRank}</span>
+                {/* Pilot Rank Stamp Card with Pixelated Aviation Headgear */}
+                <div className="mt-2.5 rounded-[4px] border-2 border-[#111111] bg-[#FAFAFA] p-2.5 flex items-center gap-3 text-left">
+                  <div
+                    className={`w-10 h-10 shrink-0 rounded-[4px] border border-[#111111] flex items-center justify-center ${rankInfo.boxBg}`}
+                  >
+                    <RankHeadgearSprite rankId={rankInfo.id} />
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#111111] truncate">
+                        RANK ·{" "}
+                        <span style={{ color: rankInfo.accentHex }}>
+                          {rankInfo.label}
+                        </span>
+                      </span>
+                      <span
+                        aria-label={`${rankInfo.stars} of 5 rank stars`}
+                        className="font-mono text-[10px] leading-none tracking-tight shrink-0"
+                        style={{ color: rankInfo.accentHex }}
+                      >
+                        {"★".repeat(rankInfo.stars)}
+                        <span className="text-zinc-300">
+                          {"★".repeat(5 - rankInfo.stars)}
+                        </span>
+                      </span>
+                    </div>
+
+                    <p className="mt-0.5 text-[11px] font-sans-custom text-zinc-600 leading-tight truncate">
+                      {rankInfo.nextThreshold
+                        ? `${rankInfo.tagline} · ${rankInfo.remaining} to ${rankInfo.nextLabel}`
+                        : rankInfo.tagline}
+                    </p>
+
+                    <div className="mt-1.5 h-1.5 w-full rounded-[2px] bg-zinc-200 overflow-hidden">
+                      <div
+                        className="h-full transition-[width] duration-300"
+                        style={{
+                          width: `${rankInfo.progressPct}%`,
+                          backgroundColor: rankInfo.accentHex,
+                        }}
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 {/* Action Row */}
