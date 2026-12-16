@@ -1,0 +1,8 @@
+# Local raw design folders & source files
+/designfiles/
+/designs/
+
+# Local build & dependency directories
+.next/
+node_modules/
+*.log

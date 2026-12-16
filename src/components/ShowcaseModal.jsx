@@ -164,8 +164,8 @@ export default function ShowcaseModal({
         </button>
       </div>
 
-      {/* Right Floating Action Rail (Desktop & Tablet) */}
-      <div className="fixed right-7 top-1/2 -translate-y-1/2 z-40 hidden md:flex flex-col items-center gap-5">
+      {/* Upper-Right Floating Utility Rail (Desktop & Tablet): Info / Tools / Share */}
+      <div className="fixed right-6 top-24 z-40 hidden md:flex flex-col items-center gap-4">
         {/* Button 1: Info */}
         <div className="relative group/info flex flex-col items-center gap-1.5">
           <button
@@ -198,7 +198,7 @@ export default function ShowcaseModal({
           <span className="text-[12px] font-medium text-zinc-300 tracking-tight">Info</span>
 
           <div
-            className={`absolute right-[68px] top-1/2 -translate-y-1/2 w-[310px] p-4 rounded-xl bg-[#18181B]/95 backdrop-blur-md border border-white/10 text-left shadow-2xl transition-all duration-200 z-50 text-white ${
+            className={`absolute right-[68px] top-0 w-[310px] p-4 rounded-xl bg-[#18181B]/95 backdrop-blur-md border border-white/10 text-left shadow-2xl transition-all duration-200 z-50 text-white ${
               activePopover === "info"
                 ? "opacity-100 pointer-events-auto"
                 : "opacity-0 pointer-events-none group-hover/info:opacity-100 group-hover/info:pointer-events-auto"
@@ -273,7 +273,7 @@ export default function ShowcaseModal({
           <span className="text-[12px] font-medium text-zinc-300 tracking-tight">Tools</span>
 
           <div
-            className={`absolute right-[68px] top-1/2 -translate-y-1/2 w-[240px] p-3.5 rounded-xl bg-[#18181B]/95 backdrop-blur-md border border-white/10 shadow-2xl transition-all duration-200 z-50 text-white ${
+            className={`absolute right-[68px] top-0 w-[240px] p-3.5 rounded-xl bg-[#18181B]/95 backdrop-blur-md border border-white/10 shadow-2xl transition-all duration-200 z-50 text-white ${
               activePopover === "tools"
                 ? "opacity-100 pointer-events-auto"
                 : "opacity-0 pointer-events-none group-hover/tools:opacity-100 group-hover/tools:pointer-events-auto"
@@ -338,44 +338,17 @@ export default function ShowcaseModal({
             {shareCopied ? "Copied!" : "Share"}
           </span>
         </div>
-
-        {/* Button 4: Next */}
-        {hasMultipleItems && nextItem && (
-          <div className="flex flex-col items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => handleNavigateWithReset(nextItem)}
-              title="Next project"
-              aria-label="Next project"
-              className="w-[52px] h-[52px] rounded-full bg-zinc-800/80 hover:bg-zinc-700/90 border border-white/10 text-white shadow-lg flex items-center justify-center transition-transform duration-200 hover:scale-105 cursor-pointer"
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="m9 18 6-6-6-6" />
-              </svg>
-            </button>
-            <span className="text-[12px] font-medium text-zinc-300 tracking-tight">Next</span>
-          </div>
-        )}
       </div>
 
-      {/* Prev Project Arrow (Fixed Bottom-Left Desktop & Tablet) */}
+      {/* Symmetrical Prev / Next Controls (Desktop & Tablet) */}
       {hasMultipleItems && prevItem && (
-        <div className="fixed bottom-6 left-7 z-40 hidden md:flex flex-col items-center gap-1.5">
+        <div className="fixed bottom-10 left-6 z-40 hidden md:flex flex-col items-center gap-1.5">
           <button
             type="button"
             onClick={() => handleNavigateWithReset(prevItem)}
             title="Previous project"
             aria-label="Previous project"
-            className="w-[52px] h-[52px] rounded-full bg-zinc-800/80 hover:bg-zinc-700/90 border border-white/10 text-white shadow-lg flex items-center justify-center transition-transform duration-200 hover:scale-105 cursor-pointer"
+            className="w-[52px] h-[52px] rounded-full bg-zinc-800/85 hover:bg-zinc-700/95 border border-white/15 text-white shadow-lg flex items-center justify-center transition-transform duration-200 hover:scale-105 cursor-pointer"
           >
             <svg
               width="20"
@@ -391,6 +364,32 @@ export default function ShowcaseModal({
             </svg>
           </button>
           <span className="text-[12px] font-medium text-zinc-300 tracking-tight">Prev</span>
+        </div>
+      )}
+
+      {hasMultipleItems && nextItem && (
+        <div className="fixed bottom-10 right-6 z-40 hidden md:flex flex-col items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => handleNavigateWithReset(nextItem)}
+            title="Next project"
+            aria-label="Next project"
+            className="w-[52px] h-[52px] rounded-full bg-zinc-800/85 hover:bg-zinc-700/95 border border-white/15 text-white shadow-lg flex items-center justify-center transition-transform duration-200 hover:scale-105 cursor-pointer"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+          <span className="text-[12px] font-medium text-zinc-300 tracking-tight">Next</span>
         </div>
       )}
 
@@ -598,7 +597,7 @@ export default function ShowcaseModal({
         className="absolute inset-0 overflow-y-auto overscroll-contain pt-20 pb-24 md:pb-16 px-3 sm:px-4"
       >
         <div
-          className="w-full md:max-w-[calc(100%-160px)] lg:max-w-[920px] mx-auto bg-white rounded-[4px] shadow-[0_25px_70px_rgba(0,0,0,0.65)] overflow-hidden relative group/canvas select-none"
+          className="w-full md:max-w-[calc(100%-184px)] lg:max-w-[920px] mx-auto bg-white rounded-[4px] shadow-[0_25px_70px_rgba(0,0,0,0.65)] overflow-hidden relative group/canvas select-none"
           onClick={(e) => {
             e.stopPropagation();
             setActivePopover(null);

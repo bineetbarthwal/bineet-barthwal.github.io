@@ -3,7 +3,7 @@ import { BackButton } from "@/components/CaseStudyLayout";
 
 export default function AIConvergencePage() {
   const images = [
-    '/designs/aiconvergence001.jpg',
+    '/designs/aiconvergence001.webp',
     '/designs/aiconvergence002.jpg',
   ];
 

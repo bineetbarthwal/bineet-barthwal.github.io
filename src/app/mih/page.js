@@ -85,14 +85,14 @@ export default function MIHCaseStudy() {
         <div
           onClick={() =>
             setZoomImage({
-              src: "/images/mih-interiors.png",
+              src: "/images/mih-interiors.webp",
               alt: "MiH Interiors Web Architecture & Conversion Showcase",
             })
           }
           className="w-full border border-zinc-200/90 rounded-[4px] overflow-hidden bg-[#F8F8F9] my-6 cursor-zoom-in relative group"
         >
           <img
-            src="/images/mih-interiors.png"
+            src="/images/mih-interiors.webp"
             alt="MiH Interiors Web Architecture & Conversion Showcase"
             draggable={false}
             className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.01]"

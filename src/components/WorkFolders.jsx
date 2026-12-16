@@ -30,8 +30,9 @@ const FOLDERS = [
           "left-[7.89%] top-[7.07%] w-[38.55%] h-[82.97%] z-[1] rotate-[-9.96deg] [@media(hover:hover)]:group-hover:translate-x-[-7px] [@media(hover:hover)]:group-hover:translate-y-[-14px] [@media(hover:hover)]:group-hover:rotate-[-15.9deg]",
       },
       {
-        src: "/images/decision-5.png",
-        alt: "WILL proximity auto-match worker assignment screen",
+        src: "/images/fundbridge-thumbnail.webp",
+        alt: "Fundbridge B2B SaaS venture platform",
+        imgClassName: "object-center",
         className:
           "left-[67.42%] top-[5.26%] w-[38.55%] h-[63.97%] z-[2] rotate-[25.88deg] [@media(hover:hover)]:group-hover:translate-x-[4px] [@media(hover:hover)]:group-hover:translate-y-[-11px] [@media(hover:hover)]:group-hover:rotate-[32.3deg]",
       },
@@ -57,20 +58,23 @@ const FOLDERS = [
     shadowClass: "drop-shadow-[0_14px_22px_rgba(235,155,0,0.16)]",
     cards: [
       {
-        src: "/studio/isbacon2026/1x/Slide 3.webp",
-        alt: "ISBACON 2026 summit editorial identity spread",
+        src: "/studio/isbacon2026/1x/Slide 1.webp",
+        alt: "ISBACON 2026 national summit visual identity",
+        imgClassName: "object-center",
         className:
           "left-[7.89%] top-[7.07%] w-[38.55%] h-[82.97%] z-[1] rotate-[-9.96deg] [@media(hover:hover)]:group-hover:translate-x-[-7px] [@media(hover:hover)]:group-hover:translate-y-[-14px] [@media(hover:hover)]:group-hover:rotate-[-15.9deg]",
       },
       {
-        src: "/studio/isbacon2026/1x/Slide 2.webp",
-        alt: "ISBACON 2026 modular grid motifs",
+        src: "/designs/sandbox.png",
+        alt: "Sandbox CU-TBI outdoor campaign identity",
+        imgClassName: "object-center",
         className:
           "left-[67.42%] top-[5.26%] w-[38.55%] h-[63.97%] z-[2] rotate-[25.88deg] [@media(hover:hover)]:group-hover:translate-x-[4px] [@media(hover:hover)]:group-hover:translate-y-[-11px] [@media(hover:hover)]:group-hover:rotate-[32.3deg]",
       },
       {
-        src: "/images/logodesigns.png",
-        alt: "Logo Folio brand identity showcase",
+        src: "/designs/aifest-thumbnail.jpg",
+        alt: "AI Fest 2027 key visual identity",
+        imgClassName: "object-center",
         className:
           "left-[35.03%] top-0 w-[38.55%] h-[65.91%] z-[3] rotate-[3.92deg] [@media(hover:hover)]:group-hover:translate-x-[3px] [@media(hover:hover)]:group-hover:translate-y-[-13px] [@media(hover:hover)]:group-hover:rotate-[3.92deg]",
       },
@@ -108,7 +112,7 @@ export default function WorkFolders() {
                 alt={card.alt}
                 draggable={false}
                 loading="lazy"
-                className="w-full h-full object-cover object-top"
+                className={`w-full h-full object-cover ${card.imgClassName || "object-top"}`}
               />
             </div>
           ))}

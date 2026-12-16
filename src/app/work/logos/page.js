@@ -11,13 +11,13 @@ export default function LogosPage() {
       name: 'AI Fest', 
       thumbnail: '/images/aifestlogo.svg', 
       images: [
-        '/images/aifest1.jpg',
-        '/images/aifest2.jpg',
-        '/images/aifest3.jpg',
-        '/images/aifest4.jpg',
-        '/images/aifest5.jpg',
+        '/images/aifest1.webp',
+        '/images/aifest2.webp',
+        '/images/aifest3.webp',
+        '/images/aifest4.webp',
+        '/images/aifest5.webp',
         '/images/aifest6.jpg',
-        '/images/aifest7.jpg'
+        '/images/aifest7.webp'
       ] 
     },
     { 
@@ -42,11 +42,11 @@ export default function LogosPage() {
         '/images/iedc1.jpg',
         '/images/iedc2.jpg',
         '/images/iedc3.jpg',
-        '/images/iedc4.jpg',
+        '/images/iedc4.webp',
         '/images/iedc5.jpg',
         '/images/iedc6.jpg',
-        '/images/iedc7.jpg',
-        '/images/iedc8.jpg'
+        '/images/iedc7.webp',
+        '/images/iedc8.webp'
       ] 
     },
     { 
@@ -56,7 +56,6 @@ export default function LogosPage() {
         '/designs/cube1.jpg',
         '/designs/cube2.jpg',
         '/designs/cube3.jpg',
-        '/designs/CUBEvideo.mp4'
       ] 
     },
     { 

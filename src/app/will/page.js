@@ -112,7 +112,7 @@ export default function WillCaseStudy() {
       >
         <div className="rounded-[10px] overflow-hidden border border-black/[0.06] bg-[#164A3B]">
           <img
-            src="/images/will-image-1.png"
+            src="/images/will-image-1.webp"
             alt="WILL Android app showcase displaying onboarding, booking scheduler, and masonry service screen"
             draggable={false}
             className="w-full h-auto block"

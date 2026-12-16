@@ -17,20 +17,20 @@ const SECONDARY_BUTTON_CLASS =
 const FUNDBRIDGE_PROJECT = {
   id: "fundbridge",
   title: "Fundbridge",
-  subtitle: "Unified dealflow, cap table modeling, and investor diligence workflows",
-  category: "B2B & SaaS",
-  summary: "Founder and VC diligence workflow platform",
-  tags: ["B2B SaaS", "Web App"],
-  thumbnail: "/images/fundbridge-thumbnail-1.png",
-  src: "/images/fundbridge-thumbnail-1.png",
-  thumbnailAlt: "Fundbridge: Founder and VC Diligence Platform",
+  subtitle: "B2B SaaS platform for startup incubator & funding workflows",
+  category: "Product · B2B SaaS",
+  summary: "B2B SaaS platform for startup incubator & funding workflows",
+  tags: ["Product", "B2B SaaS"],
+  thumbnail: "/images/fundbridge-thumbnail.webp",
+  src: "/images/fundbridge-thumbnail.webp",
+  thumbnailAlt: "Fundbridge: B2B SaaS platform for startup incubator and funding workflows",
   orderClass: "order-2 sm:order-none",
-  aspectClass: "aspect-[4/3] sm:aspect-square",
-  imagePosClass: "object-right",
+  aspectClass: "aspect-[4/3]",
+  imagePosClass: "object-center",
   brief:
-    "Fundbridge bridges early-stage venture capital firms with startup founders through a structured pitch submission pipeline, evaluation matrices, and streamlined due diligence workflows.",
+    "Fundbridge streamlines deal-flow evaluation, cohort capital allocation, and startup diligence workflows for venture capital firms and startup incubators.",
   tools: ["Figma", "Design Systems", "Prototyping"],
-  slides: ["/images/fundbridge-thumbnail-1.png"],
+  slides: ["/images/fundbridge-thumbnail.webp"],
 };
 
 const PRODUCT_SLOTS = [

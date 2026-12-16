@@ -33,7 +33,7 @@ const EXPERIENCE_ITEMS = [
 
 /* ─── Main Homepage ─── */
 export default function Home() {
-  const [copiedSource, setCopiedSource] = useState(null); // 'hero' | 'card' | 'footer' | null
+  const [copiedSource, setCopiedSource] = useState(null); // 'hero' | 'footer' | null
   const [showToast, setShowToast] = useState(false);
   const sourceTimerRef = useRef(null);
   const toastTimerRef = useRef(null);
@@ -188,7 +188,15 @@ export default function Home() {
               </Link>
 
               {/* Card 3: ISBACON 2026 (1:1 Full-Bleed Frame) */}
-              <Link href="/studio" className="group block order-3 sm:order-none rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40">
+              <Link
+                href="/studio?project=isbacon-2026&from=home"
+                onClick={() => {
+                  try {
+                    sessionStorage.setItem("studio_from_home", "1");
+                  } catch {}
+                }}
+                className="group block order-3 sm:order-none rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40"
+              >
                 <div className="aspect-[4/3] sm:aspect-square w-full rounded-2xl overflow-hidden bg-zinc-100 ring-1 ring-black/[0.06]">
                   <img
                     src="/studio/isbacon2026/1x/Slide 1.webp"
@@ -221,11 +229,19 @@ export default function Home() {
             {/* Right Column */}
             <div className="contents sm:flex sm:flex-col sm:gap-10">
               {/* Card 2: AI Fest (1:1 Full-Bleed Frame) */}
-              <Link href="/studio" className="group block order-2 sm:order-none rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40">
+              <Link
+                href="/studio?project=aifest&from=home"
+                onClick={() => {
+                  try {
+                    sessionStorage.setItem("studio_from_home", "1");
+                  } catch {}
+                }}
+                className="group block order-2 sm:order-none rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF]/40"
+              >
                 <div className="aspect-[4/3] sm:aspect-square w-full rounded-2xl overflow-hidden bg-zinc-100 ring-1 ring-black/[0.06]">
                   <img
-                    src="/designs/aifest.jpg"
-                    alt="AI Fest 2026: National AI Student Summit"
+                    src="/designs/aifest-thumbnail.jpg"
+                    alt="AI Fest: National AI Student Summit"
                     draggable={false}
                     loading="lazy"
                     className="w-full h-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.02]"
@@ -250,41 +266,38 @@ export default function Home() {
                 </div>
               </Link>
 
-              {/* Card 4: Interactive Contact Slot (4:3) */}
-              <button
-                type="button"
-                onClick={() => handleCopyEmail("card")}
-                className="group block w-full text-left cursor-pointer order-4 sm:order-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0268BF] focus-visible:ring-offset-4 rounded-2xl"
-              >
-                <div
-                  className="aspect-[4/3] w-full rounded-2xl border border-dashed border-zinc-200 bg-[#FAFAFA] hover:border-[#0268BF]/60 group-hover:border-[#0268BF]/60 relative overflow-hidden flex flex-col items-center justify-center transition-colors duration-200 px-6"
-                  style={{
-                    backgroundImage: "radial-gradient(#D4D4D8 1px, transparent 1px)",
-                    backgroundSize: "14px 14px",
-                  }}
-                >
-                  <p className="text-[26px] sm:text-[30px] font-semibold tracking-[-0.03em] leading-[1.1] text-[#111111] text-center">
-                    Your project,
-                    <br />
-                    next<span className="text-[#0268BF]">.</span>
-                  </p>
-                  <span
-                    className={`mt-3 font-mono text-[11px] transition-colors ${
-                      copiedSource === "card"
-                        ? "text-[#16A34A]"
-                        : "text-zinc-400 group-hover:text-[#0268BF]"
-                    }`}
-                  >
-                    {copiedSource === "card" ? "copied to clipboard ✓" : "hello@bineet.in"}
-                  </span>
+              {/* Card 4: Fundbridge (4:3 Full-Bleed Frame, Non-navigating) */}
+              <div className="group block order-4 sm:order-none">
+                <div className="aspect-[4/3] w-full rounded-2xl overflow-hidden bg-[#0E0D1D] ring-1 ring-black/[0.06]">
+                  <img
+                    src="/images/fundbridge-thumbnail.webp"
+                    alt="Fundbridge: B2B SaaS platform for startup incubator and funding workflows"
+                    draggable={false}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                  />
                 </div>
-                <span className="mt-3.5 inline-flex items-center gap-1.5 text-[15px] font-medium text-[#111111] group-hover:text-[#0268BF] transition-colors">
-                  <span>Let&apos;s work together</span>
-                  <span className="inline-block transition-transform duration-200 group-hover:translate-x-0.5">
-                    →
+
+                <h3 className="mt-3.5 text-[15px] leading-[1.4] text-[#111111]">
+                  <span className="font-semibold text-[#111111] group-hover:text-[#0268BF] transition-colors">
+                    Fundbridge
                   </span>
-                </span>
-              </button>
+                  <span className="font-normal text-[#27272A]">
+                    {" "}
+                    – B2B SaaS platform for startup incubator &amp; funding workflows
+                  </span>
+                </h3>
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {["Product", "B2B SaaS"].map((tag) => (
+                    <span
+                      key={tag}
+                      className="text-[10px] font-medium uppercase tracking-wider text-zinc-500 bg-zinc-50 border border-zinc-200/80 px-2.5 py-0.5 rounded-full"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import EmailLink from "@/components/EmailLink";
 import { BackButton } from "@/components/CaseStudyLayout";
 
@@ -25,7 +24,7 @@ export default function PrivacyPolicy() {
           Privacy Policy
         </h1>
         <p className="font-sans-custom text-[15px] text-[#52525B] mt-3 leading-[1.6]">
-          Last updated: November 2026
+          Last updated: December 2026
         </p>
 
         <div className="mt-10 flex flex-col gap-8 font-sans-custom text-[15px] leading-[1.7] text-[#3F3F46]">
@@ -46,10 +45,10 @@ export default function PrivacyPolicy() {
               style={{ fontFamily: "var(--font-bricolage), sans-serif" }}
               className="font-display font-bold text-[20px] text-[#141417] mb-2"
             >
-              Cookies
+              Cookies &amp; Local Storage
             </h2>
             <p>
-              This site uses standard analytics cookies. No tracking cookies are used for advertising.
+              This site uses standard analytics cookies. No tracking cookies are used for advertising. Local browser storage is only used for site features like saving game high scores and is never transmitted to a server.
             </p>
           </section>
 
@@ -78,10 +77,6 @@ export default function PrivacyPolicy() {
               .
             </p>
           </section>
-        </div>
-
-        <div className="mt-16 pt-8 border-t border-zinc-200">
-          <BackButton href="/" label="Back to home" />
         </div>
       </div>
     </main>

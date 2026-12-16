@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
 import {
   CaseStudyShell,
@@ -64,9 +65,9 @@ const STUDIO_PROJECTS = [
     category: "Event Systems",
     summary: "National AI summit identity, stage visuals, and launch campaign",
     tags: ["Event Systems", "Brand"],
-    thumbnail: "/designs/aifest.jpg",
-    src: "/designs/aifest.jpg",
-    thumbnailAlt: "AI Fest 2026: National AI Student Summit",
+    thumbnail: "/designs/aifest-thumbnail.jpg",
+    src: "/designs/aifest-thumbnail.jpg",
+    thumbnailAlt: "AI Fest: National AI Student Summit",
     orderClass: "order-2 sm:order-none",
     aspectClass: "aspect-[4/3] sm:aspect-square",
     imagePosClass: "object-center",
@@ -192,11 +193,64 @@ function ProjectCard({ project, index, onOpen }) {
   );
 }
 
+function StudioDeepLinkSync({ onOpenProject, onMarkFromHome }) {
+  const searchParams = useSearchParams();
+  const projectParam = searchParams.get("project");
+  const fromParam = searchParams.get("from");
+
+  useEffect(() => {
+    if (!projectParam) return;
+    const normalizedId = projectParam === "ai-fest" ? "aifest" : projectParam;
+    const match = STUDIO_PROJECTS.find((p) => p.id === normalizedId);
+    if (match) {
+      if (fromParam === "home") {
+        onMarkFromHome?.();
+      }
+      onOpenProject(match);
+    }
+  }, [projectParam, fromParam, onOpenProject, onMarkFromHome]);
+
+  return null;
+}
+
 export default function BrandVisualsPage() {
+  const router = useRouter();
   const [activeProject, setActiveProject] = useState(null);
+  const openedFromHomeRef = useRef(false);
+
+  const handleMarkFromHome = useCallback(() => {
+    openedFromHomeRef.current = true;
+  }, []);
+
+  const handleCloseModal = () => {
+    setActiveProject(null);
+    if (openedFromHomeRef.current) {
+      openedFromHomeRef.current = false;
+      let cameViaSpaFromHome = false;
+      try {
+        cameViaSpaFromHome = sessionStorage.getItem("studio_from_home") === "1";
+        sessionStorage.removeItem("studio_from_home");
+      } catch {}
+      if (cameViaSpaFromHome) {
+        router.back();
+      } else {
+        router.push("/");
+      }
+      return;
+    }
+    if (typeof window !== "undefined" && window.location.search.includes("project=")) {
+      router.replace("/studio", { scroll: false });
+    }
+  };
 
   return (
     <CaseStudyShell>
+      <Suspense fallback={null}>
+        <StudioDeepLinkSync
+          onOpenProject={setActiveProject}
+          onMarkFromHome={handleMarkFromHome}
+        />
+      </Suspense>
       <CaseStudyTopBar
         backHref="/"
         backLabel="Back to home"
@@ -268,9 +322,10 @@ export default function BrandVisualsPage() {
 
       {/* Transition into Product Design */}
       <CaseStudyNextProject
-        href="/will"
-        title="WILL — Home Service Marketplace"
-        description="Two-sided Android app for urban homeowners and daily-wage tradespeople"
+        eyebrow="EXPLORE MORE"
+        href="/work"
+        title="Product Design"
+        description="Shipped apps, UX redesigns, and product systems"
       />
 
       {/* Behance-Style Full Vertical Scroll Showcase Modal */}
@@ -279,7 +334,7 @@ export default function BrandVisualsPage() {
           <ShowcaseModal
             item={activeProject}
             allItems={STUDIO_PROJECTS}
-            onClose={() => setActiveProject(null)}
+            onClose={handleCloseModal}
             onNavigate={(nextItem) => setActiveProject(nextItem)}
           />
         )}

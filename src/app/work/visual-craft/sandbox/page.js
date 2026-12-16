@@ -3,10 +3,10 @@ import { BackButton } from "@/components/CaseStudyLayout";
 
 export default function SandboxPage() {
   const images = [
-    '/designs/sandbox001.png',
-    '/designs/sandbox002.jpg',
-    '/designs/sandbox003.jpg',
-    '/designs/sandbox004.jpg',
+    '/designs/sandbox001.webp',
+    '/designs/sandbox002.webp',
+    '/designs/sandbox003.webp',
+    '/designs/sandbox004.webp',
   ];
 
   return (
