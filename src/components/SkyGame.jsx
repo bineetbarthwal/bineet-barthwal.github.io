@@ -26,9 +26,13 @@ const MAX_GAP_TIGHTEN = 0.2;
 const DIFFICULTY_START_SCORE = 10;
 const DIFFICULTY_CAP_SCORE = 48;
 const STORM_START_SCORE = 51;
-const STORM_CAP_SCORE = 76;
-const STORM_SPEED_BONUS = 0.33; // 1.45x -> 1.78x base scroll speed after crossing 50
-const STORM_GAP_BONUS = 0.09; // Additional gap tighten (clamped >= 50 logical px)
+const STORM_CAP_SCORE = 98;
+const TEMPEST_START_SCORE = 100;
+const TEMPEST_CAP_SCORE = 140;
+const STORM_SPEED_BONUS = 0.43; // 1.45x -> 1.88x across Storm Mode (51–98)
+const TEMPEST_SPEED_BONUS = 0.3; // 1.88x -> 2.18x across Tempest Mode (100+)
+const STORM_GAP_BONUS = 0.1; // Tightens up to 30% in Storm
+const TEMPEST_GAP_BONUS = 0.04; // Tightens up to 34% in Tempest (clamped >= 48 logical px)
 const STORM_CALLOUT_DURATION_S = 2.15;
 const GAMEOVER_COOLDOWN_MS = 350;
 const SHAKE_DURATION_S = 0.11;
@@ -45,19 +49,38 @@ const PIXEL_CALLOUT_GLYPHS = {
   G: ["0111", "1000", "1011", "1001", "0111"],
   H: ["1001", "1001", "1111", "1001", "1001"],
   I: ["111", "010", "010", "010", "111"],
+  J: ["0011", "0001", "0001", "1001", "0110"],
   K: ["1001", "1010", "1100", "1010", "1001"],
   L: ["1000", "1000", "1000", "1000", "1111"],
   M: ["10001", "11011", "10101", "10001", "10001"],
   N: ["10001", "11001", "10101", "10011", "10001"],
   O: ["0110", "1001", "1001", "1001", "0110"],
+  P: ["1110", "1001", "1110", "1000", "1000"],
+  Q: ["0110", "1001", "1001", "1011", "0111"],
   R: ["1110", "1001", "1110", "1010", "1001"],
   S: ["0111", "1000", "0110", "0001", "1110"],
   T: ["11111", "00100", "00100", "00100", "00100"],
   U: ["1001", "1001", "1001", "1001", "0110"],
+  V: ["1001", "1001", "1001", "0110", "0110"],
   W: ["10001", "10001", "10101", "11011", "10001"],
+  X: ["1001", "1001", "0110", "1001", "1001"],
+  Y: ["1001", "1001", "0110", "0110", "0110"],
+  Z: ["1111", "0010", "0100", "1000", "1111"],
   "0": ["0110", "1011", "1101", "1001", "0110"],
+  "1": ["010", "110", "010", "010", "111"],
+  "2": ["1110", "0001", "0110", "1000", "1111"],
+  "3": ["1110", "0001", "0110", "0001", "1110"],
+  "4": ["1001", "1001", "1111", "0001", "0001"],
   "5": ["1111", "1000", "1110", "0001", "1110"],
+  "6": ["0111", "1000", "1110", "1001", "0110"],
+  "7": ["1111", "0001", "0010", "0100", "0100"],
+  "8": ["0110", "1001", "0110", "1001", "0110"],
+  "9": ["0110", "1001", "0111", "0001", "1110"],
   "+": ["000", "010", "111", "010", "000"],
+  "-": ["000", "000", "111", "000", "000"],
+  ":": ["0", "1", "0", "1", "0"],
+  ".": ["0", "0", "0", "0", "1"],
+  "/": ["001", "001", "010", "100", "100"],
   "!": ["1", "1", "1", "0", "1"],
   " ": ["00", "00", "00", "00", "00"],
 };
@@ -154,8 +177,19 @@ const LOGBOOK_MILESTONES = [
     content: (
       <>
         Storm overdrive unlocked{" "}
-        <span className="inline-block animate-emoji-pop">⚡</span> Past 50 — watch
-        for moving clouds, or say hi at{" "}
+        <span className="inline-block animate-emoji-pop">⚡</span> Watch for
+        denser moving clouds — next goal: 100.
+      </>
+    ),
+  },
+  {
+    minScore: 100,
+    code: "100 👑",
+    content: (
+      <>
+        Sky Legend unlocked{" "}
+        <span className="inline-block animate-emoji-pop">👑</span> Tempest
+        100+ active — lightning &amp; wind squalls ahead!{" "}
         <a
           href="mailto:hello@bineet.in"
           onClick={(e) => e.stopPropagation()}
@@ -186,11 +220,11 @@ const PILOT_RANKS = [
   {
     id: "legend",
     label: "SKY LEGEND",
-    minScore: 75,
+    minScore: 100,
     stars: 5,
     accentHex: "#D97706",
     boxBg: "bg-[#FFFBEB]",
-    tagline: "Max rank · Storm Mode master",
+    tagline: "Max rank · Tempest 100+ master",
     nextLabel: null,
     nextThreshold: null,
   },
@@ -203,7 +237,7 @@ const PILOT_RANKS = [
     boxBg: "bg-[#FEF2F2]",
     tagline: "Beat the hangar · Storm flyer",
     nextLabel: "Sky Legend",
-    nextThreshold: 75,
+    nextThreshold: 100,
   },
   {
     id: "captain",
@@ -265,14 +299,14 @@ function getPilotRankInfo(score) {
   };
 }
 
-function RankHeadgearSprite({ rankId }) {
+function RankHeadgearSprite({ rankId, className = null }) {
   if (rankId === "legend") {
     return (
       <svg
         shapeRendering="crispEdges"
         viewBox="0 0 18 14"
         aria-hidden="true"
-        className="w-8 h-7"
+        className={className || "w-8 h-7"}
       >
         {/* Side pixel wings */}
         <rect x="0" y="3" width="3" height="1" fill="#18181B" />
@@ -317,7 +351,7 @@ function RankHeadgearSprite({ rankId }) {
         shapeRendering="crispEdges"
         viewBox="0 0 16 14"
         aria-hidden="true"
-        className="w-7 h-7"
+        className={className || "w-7 h-7"}
       >
         {/* Helmet outline */}
         <rect x="5" y="0" width="6" height="1" fill="#18181B" />
@@ -356,7 +390,7 @@ function RankHeadgearSprite({ rankId }) {
         shapeRendering="crispEdges"
         viewBox="0 0 16 14"
         aria-hidden="true"
-        className="w-7 h-7"
+        className={className || "w-7 h-7"}
       >
         {/* Flared officer cap outline */}
         <rect x="3" y="1" width="10" height="1" fill="#18181B" />
@@ -394,7 +428,7 @@ function RankHeadgearSprite({ rankId }) {
         shapeRendering="crispEdges"
         viewBox="0 0 16 14"
         aria-hidden="true"
-        className="w-7 h-7"
+        className={className || "w-7 h-7"}
       >
         {/* Aviator helmet outline */}
         <rect x="5" y="1" width="6" height="1" fill="#18181B" />
@@ -432,7 +466,7 @@ function RankHeadgearSprite({ rankId }) {
       shapeRendering="crispEdges"
       viewBox="0 0 16 14"
       aria-hidden="true"
-      className="w-7 h-7"
+      className={className || "w-7 h-7"}
     >
       {/* Propeller blades & spinner */}
       <rect x="4" y="1" width="8" height="1" fill="#F59E0B" />
@@ -477,6 +511,129 @@ function getStormProgress(score) {
     1,
     (score - STORM_START_SCORE) / (STORM_CAP_SCORE - STORM_START_SCORE)
   );
+}
+
+function getTempestProgress(score) {
+  if (score < TEMPEST_START_SCORE) return 0;
+  return Math.min(
+    1,
+    (score - TEMPEST_START_SCORE) / (TEMPEST_CAP_SCORE - TEMPEST_START_SCORE)
+  );
+}
+
+function createRainPool(count = 38) {
+  return Array.from({ length: count }, (_, i) => ({
+    x: ((i * 73) % 440) + Math.random() * 18,
+    y: (i * 37) % 240,
+    speed: 125 + (i % 4) * 22,
+  }));
+}
+
+function getTierCalloutSpec(score) {
+  if (score === 100) {
+    return {
+      line1: "100! SKY LEGEND!",
+      line2: "TEMPEST 100+ UNLOCKED!",
+      line1Color: () => "#D97706",
+      line2Color: () => "#E03E2D",
+      duration: 2.3,
+    };
+  }
+  if (score === 75) {
+    return {
+      line1: "HEAVY STORM!",
+      line2: "CLOUDS CLOSING IN!",
+      line1Color: () => "#D97706",
+      line2Color: () => "#E03E2D",
+      duration: 1.75,
+    };
+  }
+  if (score === 51) {
+    return {
+      line1: "STORM MODE!",
+      line2: "DENSE WINDS AHEAD!",
+      line1Color: (ch) => (ch === "!" ? "#F59E0B" : "#0268BF"),
+      line2Color: () => "#E03E2D",
+      duration: STORM_CALLOUT_DURATION_S,
+    };
+  }
+  if (score === 50) {
+    return {
+      line1: "50! HANGAR ACE!",
+      line2: "LOGBOOK COMPLETE!",
+      line1Color: (ch) => (ch === "!" ? "#F59E0B" : "#0268BF"),
+      line2Color: () => "#111111",
+      duration: 1.3,
+    };
+  }
+  if (score === 25) {
+    return {
+      line1: "RANK UP: CAPTAIN!",
+      line2: "SPEEDING UP!",
+      line1Color: () => "#1D4ED8",
+      line2Color: () => "#52525B",
+      duration: 1.4,
+    };
+  }
+  if (score === 10) {
+    return {
+      line1: "RANK UP: PILOT!",
+      line2: "STEADY WINGS!",
+      line1Color: () => "#0268BF",
+      line2Color: () => "#52525B",
+      duration: 1.4,
+    };
+  }
+  return null;
+}
+
+// Draw collectible Cloud Shield star orb
+function drawShieldOrb(ctx, orb, t) {
+  if (!orb) return;
+  const x = Math.round(orb.x);
+  const y = Math.round(orb.y + Math.sin(t * 4.5 + orb.phase) * 2.5);
+  const pulse = Math.floor(t * 8) % 2 === 0;
+
+  ctx.fillStyle = "#18181B";
+  ctx.fillRect(x - 1, y + 1, 9, 5);
+  ctx.fillRect(x + 1, y - 1, 5, 9);
+
+  ctx.fillStyle = pulse ? "#38BDF8" : "#0284C7";
+  ctx.fillRect(x, y + 1, 7, 5);
+  ctx.fillRect(x + 1, y, 5, 7);
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(x + 2, y + 2, 3, 3);
+  ctx.fillStyle = "#BAE6FD";
+  ctx.fillRect(x + 1, y + 1, 1, 1);
+}
+
+// Draw 100+ Tempest horizontal pulsing electric wisp
+function drawStormBolt(ctx, bolt, logicalW, t) {
+  const x = Math.round(bolt.x);
+  const y = Math.round(bolt.y);
+
+  // Telegraph incoming bolt with tiny edge spark if still approaching offscreen right
+  if (x > logicalW - 4 && x < logicalW + 58) {
+    if (Math.floor(t * 14) % 2 === 0) {
+      ctx.fillStyle = "#FEF08A";
+      ctx.fillRect(logicalW - 4, y + 1, 3, 3);
+      ctx.fillStyle = "#E03E2D";
+      ctx.fillRect(logicalW - 3, y + 2, 1, 1);
+    }
+    return;
+  }
+
+  const flicker = Math.floor(t * 14 + bolt.phase) % 2 === 0;
+  ctx.fillStyle = "#18181B";
+  ctx.fillRect(x, y, 6, 6);
+
+  ctx.fillStyle = flicker ? "#FEB608" : "#F59E0B";
+  ctx.fillRect(x + 1, y + 1, 4, 4);
+  ctx.fillRect(flicker ? x : x + 5, y + 2, 1, 2);
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(x + 2, y + 2, 2, 2);
 }
 
 // Draw dark charcoal pixel storm-cloud obstacle pillar with subtle #FEB608 spark accent
@@ -636,6 +793,8 @@ export default function SkyGame() {
   const [bestScore, setBestScore] = useState(0);
   const [isNewBest, setIsNewBest] = useState(false);
   const [scoreCopied, setScoreCopied] = useState(false);
+  const [hasShield, setHasShield] = useState(false);
+  const [gustState, setGustState] = useState("none"); // "none" | "warn-up" | "warn-down" | "up" | "down"
 
   const bestRef = useRef(0);
   const gameOverAtRef = useRef(0);
@@ -651,10 +810,22 @@ export default function SkyGame() {
     score: 0,
     previousBest: 0,
     celebratedThisRun: false,
-    stormAnnouncedThisRun: false,
+    tierCallout: null, // { line1, line2, line1Color, line2Color, life, maxLife }
     calloutLife: 0,
-    stormCalloutLife: 0,
     stormBlend: 0,
+    tempestBlend: 0,
+    lightningFlash: 0,
+    nextFlashIn: 3.5,
+    hasShield: false,
+    invulnTimer: 0,
+    nextShieldAtScore: 14,
+    shieldOrb: null,
+    bolts: [],
+    popups: [],
+    rain: createRainPool(38),
+    windPhase: "calm", // "calm" | "warn" | "active"
+    windTimer: 0,
+    windDir: -1, // -1 updraft, +1 downdraft
     shakeTimer: 0,
     nextGateId: 1,
     lastGapY: 90,
@@ -700,24 +871,56 @@ export default function SkyGame() {
     }
   }, []);
 
-  const spawnConfettiBurst = useCallback((g) => {
-    const palette = ["#0268BF", "#FFFFFF", "#EF4444", "#F59E0B"];
+  const spawnBurst = useCallback((g, palette, count = 18) => {
     const cx = g.planeX + Math.round(PLANE_W * 0.55);
     const cy = g.planeY + Math.round(PLANE_H * 0.5);
-    for (let i = 0; i < 18; i++) {
-      const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.35;
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
       const speed = 28 + Math.random() * 34;
       g.confetti.push({
         x: cx,
         y: cy,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 18,
-        size: i % 3 === 0 ? 3 : 2, // crisp 6x6 / 4x4 CSS pixel confetti squares
+        size: i % 3 === 0 ? 3 : 2, // crisp 6x6 / 4x4 CSS pixel squares
         color: palette[i % palette.length],
         life: 1.05,
         maxLife: 1.05,
       });
     }
+  }, []);
+
+  const spawnConfettiBurst = useCallback(
+    (g) => spawnBurst(g, ["#0268BF", "#FFFFFF", "#EF4444", "#F59E0B"], 18),
+    [spawnBurst]
+  );
+
+  const spawnShieldBurst = useCallback(
+    (g) => spawnBurst(g, ["#38BDF8", "#BAE6FD", "#FFFFFF", "#0268BF"], 14),
+    [spawnBurst]
+  );
+
+  const resetRunModifiers = useCallback((g) => {
+    g.previousBest = bestRef.current;
+    g.celebratedThisRun = false;
+    g.tierCallout = null;
+    g.calloutLife = 0;
+    g.stormBlend = 0;
+    g.tempestBlend = 0;
+    g.lightningFlash = 0;
+    g.nextFlashIn = 3.5;
+    g.hasShield = false;
+    g.invulnTimer = 0;
+    g.nextShieldAtScore = 14;
+    g.shieldOrb = null;
+    g.bolts = [];
+    g.popups = [];
+    g.windPhase = "calm";
+    g.windTimer = 0;
+    g.windDir = -1;
+    g.shakeTimer = 0;
+    setHasShield(false);
+    setGustState("none");
   }, []);
 
   const resetWorld = useCallback(
@@ -729,13 +932,7 @@ export default function SkyGame() {
       g.planeVy = 0;
       g.planeTilt = 0;
       g.score = 0;
-      g.previousBest = bestRef.current;
-      g.celebratedThisRun = false;
-      g.stormAnnouncedThisRun = false;
-      g.calloutLife = 0;
-      g.stormCalloutLife = 0;
-      g.stormBlend = 0;
-      g.shakeTimer = 0;
+      resetRunModifiers(g);
       g.nextGateId = 1;
       g.lastGapY = Math.round(g.logicalH * 0.5);
       g.gates = [];
@@ -751,7 +948,7 @@ export default function SkyGame() {
       }
       setGameState(nextState);
     },
-    []
+    [resetRunModifiers]
   );
 
   const spawnCrashSmoke = (g) => {
@@ -803,14 +1000,8 @@ export default function SkyGame() {
       g.gates = [];
       g.exhaust = [];
       g.confetti = [];
-      g.calloutLife = 0;
-      g.shakeTimer = 0;
       g.score = 0;
-      g.previousBest = bestRef.current;
-      g.celebratedThisRun = false;
-      g.stormAnnouncedThisRun = false;
-      g.stormCalloutLife = 0;
-      g.stormBlend = 0;
+      resetRunModifiers(g);
       spawnExhaustBurst(g);
       setScore(0);
       setIsNewBest(false);
@@ -823,7 +1014,7 @@ export default function SkyGame() {
       g.planeVy = FLAP_VELOCITY;
       spawnExhaustBurst(g);
     }
-  }, [spawnExhaustBurst]);
+  }, [resetRunModifiers, spawnExhaustBurst]);
 
   const handleRestart = useCallback(() => {
     resetWorld("playing");
@@ -908,45 +1099,101 @@ export default function SkyGame() {
       }
     };
 
-    const spawnGate = (g, spawnX) => {
+    const spawnGate = (g, spawnX, gateSpacing) => {
       const diff = getDifficultyProgress(g.score);
       const stormDiff = getStormProgress(g.score + 1);
+      const tempestDiff = getTempestProgress(g.score + 1);
       const isStormGate = g.score >= 50;
+      const isTempestGate = g.score >= 100;
       const baseGapH = Math.max(
         MIN_GAP_HEIGHT,
         Math.round(g.logicalH * GAP_HEIGHT_RATIO)
       );
-      const gapTighten = MAX_GAP_TIGHTEN + STORM_GAP_BONUS * stormDiff;
-      const gapH = Math.max(50, Math.round(baseGapH * (1 - gapTighten * diff)));
+      const gapTighten =
+        MAX_GAP_TIGHTEN + STORM_GAP_BONUS * stormDiff + TEMPEST_GAP_BONUS * tempestDiff;
+      const gapH = Math.max(48, Math.round(baseGapH * (1 - gapTighten * diff)));
 
-      const oscAmp = isStormGate ? Math.round(6 + 6 * stormDiff) : 0;
-      const oscSpeed = isStormGate ? 1.35 + 0.55 * stormDiff : 0;
+      const oscAmp = isStormGate
+        ? Math.round(5 + 8 * stormDiff + 3 * tempestDiff)
+        : 0;
+      const oscSpeed = isStormGate
+        ? 1.3 + 0.85 * stormDiff + 0.6 * tempestDiff
+        : 0;
       const margin = Math.round(gapH / 2) + 18 + oscAmp;
       const minGapY = margin;
       const maxGapY = Math.max(minGapY + 1, g.logicalH - margin - 10);
 
-      // Reachable consecutive vertical step even during post-50 storm winds
+      // Reachable consecutive vertical step even during storm & tempest winds
       const maxDelta = Math.min(
-        isStormGate ? 48 : 42,
-        Math.max(28, Math.round(g.logicalH * (isStormGate ? 0.22 : 0.19)))
+        isTempestGate ? 52 : isStormGate ? 48 : 42,
+        Math.max(28, Math.round(g.logicalH * (isTempestGate ? 0.24 : isStormGate ? 0.22 : 0.19)))
       );
       const low = Math.max(minGapY, g.lastGapY - maxDelta);
       const high = Math.min(maxGapY, g.lastGapY + maxDelta);
       const baseGapY = Math.round(low + Math.random() * (high - low));
       g.lastGapY = baseGapY;
 
+      const gateId = g.nextGateId++;
       g.gates.push({
-        id: g.nextGateId++,
+        id: gateId,
         x: spawnX,
         gapY: baseGapY,
         baseGapY,
         gapH,
         oscAmp,
         oscSpeed,
-        oscPhase: g.nextGateId * 1.15,
+        oscPhase: gateId * (isTempestGate ? 1.85 : 1.15),
         passed: false,
-        sparkSide: g.nextGateId % 2,
+        sparkSide: gateId % 2,
       });
+
+      // Spawn rare Cloud Shield orb inside a slightly off-center gap
+      if (
+        !g.hasShield &&
+        !g.shieldOrb &&
+        g.score >= g.nextShieldAtScore
+      ) {
+        const offsetSign = gateId % 2 === 0 ? -1 : 1;
+        g.shieldOrb = {
+          x: spawnX + Math.round(GATE_WIDTH / 2) - 3,
+          y: baseGapY + offsetSign * Math.min(12, Math.round(gapH * 0.2)),
+          phase: gateId * 0.7,
+        };
+        g.nextShieldAtScore = g.score + 17;
+      }
+
+      // Spawn 100+ Tempest horizontal pulsing lightning wisps in open corridor between gates
+      const boltCadence = g.score >= 120 ? 2 : 3;
+      if (isTempestGate && g.gates.length > 1 && gateId % boltCadence === 0) {
+        const safeMin = 28;
+        const safeMax = Math.max(safeMin + 10, g.logicalH - 36);
+        const boltY = Math.round(safeMin + Math.random() * (safeMax - safeMin));
+        g.bolts.push({
+          x: spawnX - Math.round(gateSpacing * 0.5),
+          baseY: boltY,
+          y: boltY,
+          amp: 7,
+          speed: 2.3 + tempestDiff * 0.8,
+          phase: gateId * 1.4,
+        });
+      }
+    };
+
+    const consumeShieldRecovery = (g, nudgeVy = -45) => {
+      g.hasShield = false;
+      g.invulnTimer = 1.15;
+      g.shakeTimer = 0.08;
+      g.planeVy = nudgeVy;
+      spawnShieldBurst(g);
+      g.popups.push({
+        text: "SAVED!",
+        x: g.planeX + Math.round(PLANE_W / 2),
+        y: g.planeY - 6,
+        color: "#38BDF8",
+        life: 0.9,
+        maxLife: 0.9,
+      });
+      setHasShield(false);
     };
 
     const updatePhysics = (dt) => {
@@ -954,17 +1201,42 @@ export default function SkyGame() {
       g.time += dt;
       g.tick += 1;
 
-      if (g.shakeTimer > 0) {
-        g.shakeTimer = Math.max(0, g.shakeTimer - dt);
+      if (g.shakeTimer > 0) g.shakeTimer = Math.max(0, g.shakeTimer - dt);
+      if (g.calloutLife > 0) g.calloutLife = Math.max(0, g.calloutLife - dt);
+      if (g.invulnTimer > 0) g.invulnTimer = Math.max(0, g.invulnTimer - dt);
+      if (g.tierCallout) {
+        g.tierCallout.life = Math.max(0, g.tierCallout.life - dt);
+        if (g.tierCallout.life <= 0) g.tierCallout = null;
       }
-      if (g.calloutLife > 0) {
-        g.calloutLife = Math.max(0, g.calloutLife - dt);
+
+      const stormDiff = getStormProgress(g.score);
+      const tempestDiff = getTempestProgress(g.score);
+      const stormTarget = g.score > 50 ? Math.max(0.32, stormDiff) : 0;
+      const tempestTarget = g.score >= 100 ? Math.max(0.45, tempestDiff) : 0;
+      g.stormBlend += (stormTarget - g.stormBlend) * Math.min(1, dt * 1.1);
+      g.tempestBlend += (tempestTarget - g.tempestBlend) * Math.min(1, dt * 0.95);
+
+      if (g.lightningFlash > 0) {
+        g.lightningFlash = Math.max(0, g.lightningFlash - dt * 1.35);
       }
-      if (g.stormCalloutLife > 0) {
-        g.stormCalloutLife = Math.max(0, g.stormCalloutLife - dt);
+
+      // Update pooled raindrops progressively once Storm Mode starts (51+)
+      const targetRainCount =
+        g.score > 50
+          ? Math.min(g.rain.length, Math.round(8 + 22 * stormDiff + 8 * tempestDiff))
+          : 0;
+      if (targetRainCount > 0) {
+        const rainWind = 34 + stormDiff * 36 + tempestDiff * 24;
+        for (let i = 0; i < targetRainCount; i++) {
+          const r = g.rain[i];
+          r.x -= rainWind * dt;
+          r.y += r.speed * dt;
+          if (r.y > g.logicalH + 4 || r.x < -8) {
+            r.x = Math.random() * (g.logicalW + 32);
+            r.y = -4 - Math.random() * 14;
+          }
+        }
       }
-      const stormTarget = g.state === "playing" && g.score > 50 ? 1 : g.state === "gameover" && g.score > 50 ? 1 : 0;
-      g.stormBlend += (stormTarget - g.stormBlend) * Math.min(1, dt * 1.2);
 
       if (g.state === "idle") {
         g.planeY = Math.round(g.logicalH * 0.44) + Math.sin(g.time * 2.4) * 3;
@@ -973,8 +1245,41 @@ export default function SkyGame() {
       }
 
       if (g.state === "playing") {
-        // Vertical glide physics
-        g.planeVy = Math.min(MAX_FALL_SPEED, g.planeVy + GRAVITY * dt);
+        // Distant lightning flickers in Storm (55+) & Tempest (100+)
+        if (g.score >= 55) {
+          g.nextFlashIn -= dt;
+          if (g.nextFlashIn <= 0) {
+            g.lightningFlash = g.score >= 100 ? 0.14 : 0.09;
+            g.nextFlashIn =
+              (g.score >= 100 ? 2.4 : 5.2 - stormDiff * 2.0) + Math.random() * 2.2;
+          }
+        }
+
+        // 100+ Tempest periodic vertical wind gusts (warning -> active squall)
+        let gustAccel = 0;
+        if (g.score >= 100) {
+          g.windTimer += dt;
+          if (g.windPhase === "calm" && g.windTimer >= 6.5) {
+            g.windPhase = "warn";
+            g.windTimer = 0;
+            g.windDir = g.nextGateId % 2 === 0 ? -1 : 1;
+            setGustState(g.windDir < 0 ? "warn-up" : "warn-down");
+          } else if (g.windPhase === "warn" && g.windTimer >= 1.25) {
+            g.windPhase = "active";
+            g.windTimer = 0;
+            setGustState(g.windDir < 0 ? "up" : "down");
+          } else if (g.windPhase === "active") {
+            gustAccel = g.windDir * 56;
+            if (g.windTimer >= 3.2) {
+              g.windPhase = "calm";
+              g.windTimer = 0;
+              setGustState("none");
+            }
+          }
+        }
+
+        // Vertical glide physics + optional Tempest wind gust
+        g.planeVy = Math.min(MAX_FALL_SPEED, g.planeVy + (GRAVITY + gustAccel) * dt);
         g.planeY += g.planeVy * dt;
 
         // Gentle ceiling clamp
@@ -991,11 +1296,19 @@ export default function SkyGame() {
         const tiltRate = targetTilt < g.planeTilt ? 16 : 7.5;
         g.planeTilt += (targetTilt - g.planeTilt) * Math.min(1, dt * tiltRate);
 
-        // Floor crash check
+        // Floor crash check (Shield grants one emergency skyward bounce)
         if (g.planeY + PLANE_H >= g.logicalH - 2) {
-          g.planeY = g.logicalH - PLANE_H - 2;
-          triggerGameOver(g);
-          return;
+          if (g.hasShield) {
+            g.planeY = g.logicalH - PLANE_H - 4;
+            consumeShieldRecovery(g, -115);
+          } else if (g.invulnTimer > 0) {
+            g.planeY = g.logicalH - PLANE_H - 3;
+            g.planeVy = Math.min(0, g.planeVy);
+          } else {
+            g.planeY = g.logicalH - PLANE_H - 2;
+            triggerGameOver(g);
+            return;
+          }
         }
 
         // Tap/space exhaust puff updates (~250ms drift + fade)
@@ -1007,7 +1320,7 @@ export default function SkyGame() {
           if (puff.life <= 0) g.exhaust.splice(i, 1);
         }
 
-        // Mid-flight new-best pixel confetti update
+        // Mid-flight confetti & floating pixel popups
         for (let i = g.confetti.length - 1; i >= 0; i--) {
           const p = g.confetti[i];
           p.x += p.vx * dt;
@@ -1017,23 +1330,37 @@ export default function SkyGame() {
           if (p.life <= 0) g.confetti.splice(i, 1);
         }
 
-        // Progressive difficulty curve (relaxed 0–9, ramp 10–48, storm surge 51+)
+        for (let i = g.popups.length - 1; i >= 0; i--) {
+          const pop = g.popups[i];
+          pop.y -= 14 * dt;
+          pop.life -= dt;
+          if (pop.life <= 0) g.popups.splice(i, 1);
+        }
+
+        // Progressive difficulty curve (0–48 ramp, 51–98 denser storm, 100+ Tempest)
         const diff = getDifficultyProgress(g.score);
-        const stormDiff = getStormProgress(g.score);
         const scrollSpeed =
           BASE_SCROLL_SPEED *
-          (1 + (MAX_SPEED_MULTIPLIER - 1) * diff + STORM_SPEED_BONUS * stormDiff);
+          (1 +
+            (MAX_SPEED_MULTIPLIER - 1) * diff +
+            STORM_SPEED_BONUS * stormDiff +
+            TEMPEST_SPEED_BONUS * tempestDiff);
         const gateSpacing =
           BASE_GATE_SPACING +
           Math.round(MAX_GATE_SPACING_BOOST * diff) -
-          Math.round(12 * stormDiff);
+          Math.round(26 * stormDiff) -
+          Math.round(14 * tempestDiff);
 
         if (g.gates.length === 0) {
-          spawnGate(g, g.logicalW + 8);
+          spawnGate(g, g.logicalW + 8, gateSpacing);
         } else {
           const lastGate = g.gates[g.gates.length - 1];
           if (lastGate.x <= g.logicalW - gateSpacing) {
-            spawnGate(g, lastGate.x + gateSpacing + (Math.random() * 14 - 7));
+            spawnGate(
+              g,
+              lastGate.x + gateSpacing + (Math.random() * 12 - 6),
+              gateSpacing
+            );
           }
         }
 
@@ -1042,6 +1369,59 @@ export default function SkyGame() {
         const pHitY = g.planeY + 3;
         const pHitW = PLANE_W - 6;
         const pHitH = PLANE_H - 6;
+
+        // Collectible Cloud Shield orb update & pickup check
+        if (g.shieldOrb) {
+          g.shieldOrb.x -= scrollSpeed * dt;
+          const ox = g.shieldOrb.x;
+          const oy = g.shieldOrb.y + Math.sin(g.time * 4.5 + g.shieldOrb.phase) * 2.5;
+          if (
+            g.planeX + PLANE_W > ox - 2 &&
+            g.planeX < ox + 9 &&
+            g.planeY + PLANE_H > oy - 2 &&
+            g.planeY < oy + 9
+          ) {
+            g.shieldOrb = null;
+            g.hasShield = true;
+            setHasShield(true);
+            spawnShieldBurst(g);
+            g.popups.push({
+              text: "SHIELD!",
+              x: g.planeX + Math.round(PLANE_W / 2),
+              y: g.planeY - 6,
+              color: "#38BDF8",
+              life: 0.95,
+              maxLife: 0.95,
+            });
+          } else if (ox < -12) {
+            g.shieldOrb = null;
+          }
+        }
+
+        // 100+ Tempest lightning wisps move in corridor frame between gates
+        for (let i = g.bolts.length - 1; i >= 0; i--) {
+          const b = g.bolts[i];
+          b.x -= scrollSpeed * dt;
+          b.y = b.baseY + Math.sin(g.time * b.speed + b.phase) * b.amp;
+
+          if (
+            g.invulnTimer <= 0 &&
+            pHitX + pHitW > b.x + 1 &&
+            pHitX < b.x + 5 &&
+            pHitY + pHitH > b.y + 1 &&
+            pHitY < b.y + 5
+          ) {
+            g.bolts.splice(i, 1);
+            if (g.hasShield) {
+              consumeShieldRecovery(g, -40);
+            } else {
+              triggerGameOver(g);
+              return;
+            }
+          } else if (b.x < -12) {
+            g.bolts.splice(i, 1);
+          }
+        }
 
         for (let i = g.gates.length - 1; i >= 0; i--) {
           const gate = g.gates[i];
@@ -1052,7 +1432,7 @@ export default function SkyGame() {
               Math.sin(g.time * gate.oscSpeed + gate.oscPhase) * gate.oscAmp;
           }
 
-          // Gate cleared -> score & check record / post-50 overdrive callouts
+          // Gate cleared -> score & check record / rank-up / storm / 100+ callouts
           if (!gate.passed && gate.x + GATE_WIDTH < g.planeX + 3) {
             gate.passed = true;
             g.score += 1;
@@ -1072,10 +1452,16 @@ export default function SkyGame() {
               spawnConfettiBurst(g);
             }
 
-            if (g.score > 50 && !g.stormAnnouncedThisRun) {
-              g.stormAnnouncedThisRun = true;
-              g.stormCalloutLife = STORM_CALLOUT_DURATION_S;
-              spawnConfettiBurst(g);
+            const tierSpec = getTierCalloutSpec(g.score);
+            if (tierSpec) {
+              g.tierCallout = {
+                ...tierSpec,
+                life: tierSpec.duration,
+                maxLife: tierSpec.duration,
+              };
+              if (g.score === 50 || g.score === 51 || g.score === 100) {
+                spawnConfettiBurst(g);
+              }
             }
           }
 
@@ -1085,9 +1471,18 @@ export default function SkyGame() {
           const bottomHitTop = gate.gapY + gate.gapH / 2 + 1;
 
           const overlapsX = pHitX + pHitW > gHitX && pHitX < gHitX + gHitW;
-          if (overlapsX && (pHitY < topHitBottom || pHitY + pHitH > bottomHitTop)) {
-            triggerGameOver(g);
-            return;
+          if (
+            g.invulnTimer <= 0 &&
+            overlapsX &&
+            (pHitY < topHitBottom || pHitY + pHitH > bottomHitTop)
+          ) {
+            if (g.hasShield) {
+              const nudge = pHitY < topHitBottom ? 35 : -75;
+              consumeShieldRecovery(g, nudge);
+            } else {
+              triggerGameOver(g);
+              return;
+            }
           }
 
           if (gate.x + GATE_WIDTH < -16) {
@@ -1231,25 +1626,35 @@ export default function SkyGame() {
         ctx.translate(sx, sy);
       }
 
-      // 1. Oceanic azure sky shifting subtly toward storm-cobalt past 50
-      if (g.stormBlend > 0.01) {
-        const b = g.stormBlend;
-        const r = Math.round(92 + (70 - 92) * b);
-        const gr = Math.round(164 + (124 - 164) * b);
-        const bl = Math.round(230 + (192 - 230) * b);
+      // 1. Progressive sky color: daylight (#5CA4E6) -> dense Storm (#30558E) -> dark Tempest (#203963)
+      if (g.stormBlend > 0.01 || g.tempestBlend > 0.01) {
+        const sb = g.stormBlend;
+        const tb = g.tempestBlend;
+        const stormR = 92 + (48 - 92) * sb;
+        const stormG = 164 + (85 - 164) * sb;
+        const stormB = 230 + (142 - 230) * sb;
+        const r = Math.round(stormR + (32 - stormR) * tb);
+        const gr = Math.round(stormG + (57 - stormG) * tb);
+        const bl = Math.round(stormB + (99 - stormB) * tb);
         ctx.fillStyle = `rgb(${r}, ${gr}, ${bl})`;
       } else {
         ctx.fillStyle = SKY_COLOR;
       }
       ctx.fillRect(-4, -4, g.logicalW + 8, g.logicalH + 8);
 
-      // High-altitude horizontal wind streaks during storm mode
+      // Subtle atmospheric lightning wash in Storm / Tempest
+      if (g.lightningFlash > 0.005) {
+        ctx.fillStyle = `rgba(240, 249, 255, ${g.lightningFlash.toFixed(3)})`;
+        ctx.fillRect(0, 0, g.logicalW, g.logicalH);
+      }
+
+      // High-altitude horizontal wind streaks during storm & tempest
       if (g.stormBlend > 0.05) {
         ctx.save();
         ctx.fillStyle = "#FFFFFF";
-        ctx.globalAlpha = 0.24 * g.stormBlend;
+        ctx.globalAlpha = 0.2 * g.stormBlend;
         for (let i = 0; i < 8; i++) {
-          const speed = 95 + (i % 3) * 28;
+          const speed = 95 + (i % 3) * 28 + g.tempestBlend * 35;
           const span = g.logicalW + 30;
           const wx = Math.round(
             g.logicalW + 15 - ((g.time * speed + i * 67) % span)
@@ -1260,8 +1665,43 @@ export default function SkyGame() {
         ctx.restore();
       }
 
+      // Vertical squall air-stream cues during 100+ Tempest wind warning/gust
+      if (g.score >= 100 && g.windPhase !== "calm") {
+        ctx.save();
+        ctx.fillStyle = g.windPhase === "active" ? "#FEF08A" : "#E0F2FE";
+        ctx.globalAlpha = g.windPhase === "active" ? 0.38 : 0.22;
+        const dirY = g.windDir;
+        for (let i = 0; i < 6; i++) {
+          const gx = Math.round(((i * 68 + 24) % Math.max(80, g.logicalW - 16)));
+          const gy = Math.round(
+            ((g.time * 72 * dirY + i * 33) % g.logicalH + g.logicalH) % g.logicalH
+          );
+          ctx.fillRect(gx, gy, 1, 5);
+        }
+        ctx.restore();
+      }
+
       // 2. Drifting parallax cumulus clouds
       drawBackgroundClouds(g);
+
+      // 2b. Progressively denser diagonal pixel rain once Storm Mode begins (51+)
+      const drawRainCount =
+        g.score > 50
+          ? Math.min(
+              g.rain.length,
+              Math.round(8 + 22 * getStormProgress(g.score) + 8 * getTempestProgress(g.score))
+            )
+          : 0;
+      if (drawRainCount > 0) {
+        ctx.fillStyle = "rgba(224, 242, 254, 0.36)";
+        for (let i = 0; i < drawRainCount; i++) {
+          const drop = g.rain[i];
+          const rx = Math.round(drop.x);
+          const ry = Math.round(drop.y);
+          ctx.fillRect(rx, ry, 1, 2);
+          ctx.fillRect(rx - 1, ry + 2, 1, 2);
+        }
+      }
 
       // 3. Crisp white pixel exhaust puffs from tail
       for (const puff of g.exhaust) {
@@ -1276,24 +1716,48 @@ export default function SkyGame() {
         drawStormPillar(ctx, gate, g.logicalH, g.time);
       }
 
-      // 5. Pixel biplane with velocity tilt
+      // 4b. Collectible Cloud Shield orb & 100+ Tempest horizontal lightning wisps
+      drawShieldOrb(ctx, g.shieldOrb, g.time);
+      for (const bolt of g.bolts) {
+        drawStormBolt(ctx, bolt, g.logicalW, g.time);
+      }
+
+      // 5. Pixel biplane with velocity tilt (blinks softly during shield i-frames)
       const px = Math.round(g.planeX);
       const py = Math.round(g.planeY);
       const propPhase = g.state === "gameover" ? 0 : Math.floor(g.tick / 3) % 2;
+      const blinkHide = g.invulnTimer > 0 && Math.floor(g.time * 16) % 2 === 1;
 
-      ctx.save();
-      ctx.translate(px + Math.round(PLANE_W / 2), py + Math.round(PLANE_H / 2));
-      ctx.rotate(g.planeTilt);
-      drawBiplaneSprite(
-        ctx,
-        -Math.round(PLANE_W / 2),
-        -Math.round(PLANE_H / 2),
-        propPhase,
-        g.state === "gameover"
-      );
-      ctx.restore();
+      if (!blinkHide) {
+        ctx.save();
+        ctx.translate(px + Math.round(PLANE_W / 2), py + Math.round(PLANE_H / 2));
+        ctx.rotate(g.planeTilt);
+        drawBiplaneSprite(
+          ctx,
+          -Math.round(PLANE_W / 2),
+          -Math.round(PLANE_H / 2),
+          propPhase,
+          g.state === "gameover"
+        );
+        ctx.restore();
+      }
 
-      // 6. Mid-flight pixel confetti celebration
+      // Crisp pixel Cloud Shield halo orbiting the biplane when active
+      if (g.hasShield && g.state === "playing") {
+        const cx = px + Math.round(PLANE_W / 2);
+        const cy = py + Math.round(PLANE_H / 2);
+        const pulse = Math.floor(g.time * 6) % 2 === 0;
+        ctx.fillStyle = pulse ? "#BAE6FD" : "#38BDF8";
+        ctx.fillRect(cx - 16, cy - 5, 1, 10);
+        ctx.fillRect(cx + 15, cy - 5, 1, 10);
+        ctx.fillRect(cx - 10, cy - 9, 20, 1);
+        ctx.fillRect(cx - 10, cy + 8, 20, 1);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(cx - 14, cy - 7, 2, 1);
+        ctx.fillRect(cx + 12, cy + 6, 2, 1);
+      }
+
+      // 6. Mid-flight pixel confetti celebration & shield popups
       for (const p of g.confetti) {
         ctx.fillStyle = p.color;
         ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.maxLife));
@@ -1301,7 +1765,21 @@ export default function SkyGame() {
       }
       ctx.globalAlpha = 1;
 
-      // 7. Mid-flight pixel banners ("NEW BEST!" & post-50 "STORM" warning/congrats)
+      for (const pop of g.popups) {
+        const pw = measurePixelLineWidth(pop.text);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, pop.life / 0.35));
+        drawPixelTextLine(
+          ctx,
+          pop.text,
+          Math.round(pop.x - pw / 2),
+          Math.round(pop.y),
+          () => pop.color
+        );
+        ctx.restore();
+      }
+
+      // 7. Mid-flight pixel banners ("NEW BEST!" & Rank/Storm/Tempest announcements)
       if (g.calloutLife > 0) {
         drawPixelCallout(ctx, g.logicalW, {
           life: g.calloutLife,
@@ -1312,14 +1790,14 @@ export default function SkyGame() {
         });
       }
 
-      if (g.stormCalloutLife > 0) {
+      if (g.tierCallout && g.tierCallout.life > 0) {
         drawPixelCallout(ctx, g.logicalW, {
-          life: g.stormCalloutLife,
-          maxLife: STORM_CALLOUT_DURATION_S,
-          line1: "50+ ACE UNLOCKED!",
-          line2: "WATCH FOR STORM WINDS!",
-          line1Color: (ch) => (ch === "!" ? "#F59E0B" : "#0268BF"),
-          line2Color: () => "#E03E2D",
+          life: g.tierCallout.life,
+          maxLife: g.tierCallout.maxLife,
+          line1: g.tierCallout.line1,
+          line2: g.tierCallout.line2,
+          line1Color: g.tierCallout.line1Color,
+          line2Color: g.tierCallout.line2Color,
           baseY: g.calloutLife > 0 ? 32 : 14,
         });
       }
@@ -1354,7 +1832,7 @@ export default function SkyGame() {
       ro.disconnect();
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, [spawnConfettiBurst, triggerGameOver]);
+  }, [spawnConfettiBurst, spawnShieldBurst, triggerGameOver]);
 
   const handleViewportPointerDown = (e) => {
     if (e.target instanceof Element && e.target.closest("a, button")) return;
@@ -1366,7 +1844,8 @@ export default function SkyGame() {
 
   const activeLogbook = getActiveLogbookEntry(score);
   const rankInfo = getPilotRankInfo(score);
-  const inStormMode = score > 50;
+  const inStormMode = score > 50 && score < 100;
+  const inTempestMode = score >= 100;
 
   return (
     <main
@@ -1375,23 +1854,32 @@ export default function SkyGame() {
     >
       <div className="max-w-[860px] w-full mx-auto">
         {/* Top HUD Bar */}
-        <div className="mb-3 flex items-center justify-between gap-4">
+        <div className="mb-3 flex items-center justify-between gap-3">
           <BackButton href="/" label="Back to home" />
 
-          <div className="flex items-center gap-2.5 sm:gap-4 font-mono text-xs tracking-tight tabular-nums">
-            {inStormMode && (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] bg-[#FEF3C7] text-[#B45309] border border-[#F59E0B]/60 text-[10px] font-bold uppercase tracking-[0.06em]">
-                ⚡ STORM
+          <div className="flex items-center gap-2 sm:gap-3.5 font-mono text-xs tracking-tight tabular-nums">
+            <span
+              title={`Current rank: ${rankInfo.label}`}
+              className={`inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-[4px] border border-zinc-200 ${rankInfo.boxBg}`}
+            >
+              <RankHeadgearSprite rankId={rankInfo.id} className="w-4 h-3.5" />
+              <span
+                className="hidden sm:inline text-[10px] font-bold uppercase tracking-[0.06em]"
+                style={{ color: rankInfo.accentHex }}
+              >
+                {rankInfo.label}
               </span>
-            )}
+            </span>
             <span className="text-zinc-400">BEST {formatScore(bestScore)}</span>
             <span
               className={
                 isNewBest && score > 0
                   ? "text-[#0268BF] font-medium"
-                  : inStormMode
-                    ? "text-[#D97706] font-semibold"
-                    : "text-[#111111] font-medium"
+                  : inTempestMode
+                    ? "text-[#D97706] font-bold"
+                    : inStormMode
+                      ? "text-[#D97706] font-semibold"
+                      : "text-[#111111] font-medium"
               }
             >
               SCORE {formatScore(score)}
@@ -1411,11 +1899,54 @@ export default function SkyGame() {
             style={{ imageRendering: "pixelated" }}
           />
 
+          {/* Compact in-flight status badges (shield, storm intensity, 100+ gusts) */}
+          {gameState === "playing" &&
+            (hasShield || inStormMode || inTempestMode || gustState !== "none") && (
+              <div className="absolute top-2.5 left-2.5 pointer-events-none flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.07em]">
+                {inTempestMode ? (
+                  <span className="px-1.5 py-0.5 rounded-[3px] bg-[#111111]/80 text-[#FDE047] border border-[#F59E0B]/70">
+                    👑 TEMPEST 100+
+                  </span>
+                ) : inStormMode ? (
+                  <span className="px-1.5 py-0.5 rounded-[3px] bg-[#111111]/75 text-[#FEF08A] border border-[#F59E0B]/50">
+                    {score >= 75 ? "⚡ HEAVY STORM" : "⚡ STORM"}
+                  </span>
+                ) : null}
+
+                {hasShield && (
+                  <span className="px-1.5 py-0.5 rounded-[3px] bg-[#0268BF]/90 text-white border border-white/40">
+                    ★ SHIELD
+                  </span>
+                )}
+
+                {gustState !== "none" && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-[3px] border ${
+                      gustState.startsWith("warn")
+                        ? "bg-white/90 text-[#111111] border-[#111111]/40 animate-pulse"
+                        : "bg-[#E03E2D]/90 text-white border-white/40"
+                    }`}
+                  >
+                    {gustState === "warn-up"
+                      ? "↑ GUST SOON"
+                      : gustState === "warn-down"
+                        ? "↓ SQUALL SOON"
+                        : gustState === "up"
+                          ? "↑ UPDRAFT"
+                          : "↓ SQUALL"}
+                  </span>
+                )}
+              </div>
+            )}
+
           {/* State 1: Idle prompt */}
           {gameState === "idle" && (
-            <div className="absolute inset-0 pointer-events-none flex items-center justify-center px-4">
-              <span className="font-mono text-xs tracking-[0.12em] uppercase text-white/95 bg-[#111111]/25 px-3 py-1.5">
+            <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center px-4 text-center">
+              <span className="font-mono text-xs tracking-[0.12em] uppercase text-white/95 bg-[#111111]/30 px-3 py-1.5">
                 TAP OR PRESS SPACE TO FLY
+              </span>
+              <span className="mt-2 font-mono text-[10px] tracking-[0.08em] uppercase text-white/90 bg-[#111111]/20 px-2.5 py-1">
+                GRAB ★ SHIELD · STORM AT 51 · SKY LEGEND AT 100
               </span>
             </div>
           )}
@@ -1430,8 +1961,16 @@ export default function SkyGame() {
               <div className="w-full max-w-[332px] sm:max-w-[356px] rounded-[4px] bg-white border-2 border-[#111111] shadow-[4px_4px_0_#111111] px-4 py-4 sm:px-5 sm:py-5 text-center">
                 {/* Top Badge */}
                 {isNewBest && score > 0 ? (
-                  <span className="inline-block px-2.5 py-0.5 rounded-[3px] bg-[#0268BF] text-white border border-[#111111] font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em]">
-                    NEW RECORD ★
+                  <span
+                    className={`inline-block px-2.5 py-0.5 rounded-[3px] text-white border border-[#111111] font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] ${
+                      score >= 100 ? "bg-[#D97706]" : "bg-[#0268BF]"
+                    }`}
+                  >
+                    {score >= 100 ? "SKY LEGEND · NEW BEST ★" : "NEW RECORD ★"}
+                  </span>
+                ) : score >= 100 ? (
+                  <span className="inline-block px-2.5 py-0.5 rounded-[3px] bg-[#FEF3C7] text-[#B45309] border border-[#111111] font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em]">
+                    SKY LEGEND ★
                   </span>
                 ) : (
                   <span className="inline-block px-2.5 py-0.5 rounded-[3px] bg-zinc-100 text-[#111111] border border-[#111111] font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em]">
