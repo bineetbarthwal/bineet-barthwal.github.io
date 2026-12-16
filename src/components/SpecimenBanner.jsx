@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   SKY_COLOR,
@@ -12,6 +12,7 @@ import {
 
 const BASE_FLIGHT_SPEED = 32;
 const FRAME_INTERVAL_MS = 1000 / 24;
+const LAUNCH_DELAY_MS = 100;
 
 // Explicit 4x5 integer bitmap pixel font for A-Z, comma, and space (3px for I/T, 5px for M/W)
 const PIXEL_FONT = {
@@ -185,8 +186,30 @@ export default function SpecimenBanner() {
   const planeHitboxRef = useRef({ x: -100, y: -100, width: 0, height: 0 });
   const pointerRef = useRef(null);
   const isLaunchingRef = useRef(false);
+  const hasPrefetchedRef = useRef(false);
   const launchTimeoutRef = useRef(null);
   const startLaunchRef = useRef(null);
+  const [isPressed, setIsPressed] = useState(false);
+  const [isLaunching, setIsLaunching] = useState(false);
+
+  // Warm /fly RSC payload and SkyGame client bundle ahead of time
+  useEffect(() => {
+    let cancelled = false;
+    const warmFlyRoute = () => {
+      if (cancelled) return;
+      hasPrefetchedRef.current = true;
+      router.prefetch("/fly", {
+        onInvalidate: () => {
+          hasPrefetchedRef.current = false;
+          warmFlyRoute();
+        },
+      });
+    };
+    warmFlyRoute();
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -225,7 +248,7 @@ export default function SpecimenBanner() {
 
     const contrails = [];
     const exhaustPuffs = [];
-    const puffScheduleMs = [0, 35, 75, 115, 155];
+    const puffScheduleMs = [0, 22, 48, 72];
     let launch = null;
 
     const resize = () => {
@@ -555,11 +578,11 @@ export default function SpecimenBanner() {
 
       if (launch?.active) {
         const elapsed = Math.max(0, now - launch.startedAt);
-        const progress = Math.min(1, elapsed / 280);
-        const accelSpeed = launch.startSpeed + 340 * (progress * progress);
+        const progress = Math.min(1, elapsed / LAUNCH_DELAY_MS);
+        const accelSpeed = launch.startSpeed + 420 * (progress * progress);
         flightX += dt * accelSpeed;
 
-        const pitchProgress = Math.min(1, elapsed / 95);
+        const pitchProgress = Math.min(1, elapsed / 55);
         const pitchEase = 1 - Math.pow(1 - pitchProgress, 2);
         const pitchRad = ((-8 * Math.PI) / 180) * pitchEase;
         const climbY = -Math.sin(Math.abs(pitchRad)) * ((flightX - launch.startFlightX) * 0.85);
@@ -589,7 +612,7 @@ export default function SpecimenBanner() {
           exhaustPuffs[i].age += dt * 1000;
         }
 
-        const flagProgress = Math.min(1, elapsed / 100);
+        const flagProgress = Math.min(1, elapsed / 65);
         drawScene(time, flightX, tickCount, false, launch.detachedFlag, {
           planeY: py,
           pitchRad,
@@ -696,8 +719,20 @@ export default function SpecimenBanner() {
       }
       isLaunchingRef.current = false;
       startLaunchRef.current = null;
+      setIsLaunching(false);
+      setIsPressed(false);
     };
   }, []);
+
+  const warmPrefetchOnce = () => {
+    if (hasPrefetchedRef.current) return;
+    hasPrefetchedRef.current = true;
+    router.prefetch("/fly", {
+      onInvalidate: () => {
+        hasPrefetchedRef.current = false;
+      },
+    });
+  };
 
   const getCanvasPoint = (e) => {
     const canvas = canvasRef.current;
@@ -713,24 +748,46 @@ export default function SpecimenBanner() {
     const canvas = canvasRef.current;
     const pt = getCanvasPoint(e);
     pointerRef.current = pt;
+    const overHitbox = isPointInBox(pt, planeHitboxRef.current);
+    if (overHitbox) {
+      warmPrefetchOnce();
+    }
     if (canvas) {
-      canvas.style.cursor = isPointInBox(pt, planeHitboxRef.current) ? "pointer" : "default";
+      canvas.style.cursor = overHitbox ? "pointer" : "default";
     }
   };
 
   const handleCanvasMouseLeave = () => {
     pointerRef.current = null;
+    setIsPressed(false);
     if (canvasRef.current) {
       canvasRef.current.style.cursor = "default";
     }
   };
 
+  const handleCanvasPointerDown = (e) => {
+    if (isLaunchingRef.current) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const pt = getCanvasPoint(e);
+    if (!isPointInBox(pt, planeHitboxRef.current)) return;
+
+    warmPrefetchOnce();
+    setIsPressed(true);
+  };
+
+  const clearPressState = () => {
+    setIsPressed(false);
+  };
+
   const handleCanvasClick = (e) => {
+    setIsPressed(false);
     if (isLaunchingRef.current) return;
     const pt = getCanvasPoint(e);
     if (!isPointInBox(pt, planeHitboxRef.current)) return;
 
     isLaunchingRef.current = true;
+    setIsLaunching(true);
+    warmPrefetchOnce();
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       router.push("/fly");
@@ -740,7 +797,7 @@ export default function SpecimenBanner() {
     startLaunchRef.current?.();
     launchTimeoutRef.current = window.setTimeout(() => {
       router.push("/fly");
-    }, 280);
+    }, LAUNCH_DELAY_MS);
   };
 
   return (
@@ -754,8 +811,17 @@ export default function SpecimenBanner() {
         ref={canvasRef}
         onMouseMove={handleCanvasMouseMove}
         onMouseLeave={handleCanvasMouseLeave}
+        onPointerDown={handleCanvasPointerDown}
+        onPointerUp={clearPressState}
+        onPointerCancel={clearPressState}
         onClick={handleCanvasClick}
-        className="w-full h-full block rounded-none"
+        className={`w-full h-full block rounded-none touch-manipulation transition-[transform,opacity] duration-150 ease-out ${
+          isPressed
+            ? "scale-[0.99] opacity-90"
+            : isLaunching
+              ? "opacity-90"
+              : "scale-100 opacity-100"
+        }`}
         style={{ imageRendering: "pixelated" }}
       />
     </div>
