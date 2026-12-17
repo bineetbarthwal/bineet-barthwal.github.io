@@ -8,6 +8,13 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#5CA4E6",
+};
+
 export default function FlyPage() {
   return <SkyGame />;
 }
